@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MedSmart AI — Tizimga kirish" />
+  <title>Kirish — MedSmart AI Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:      #3b5bdb;
+      --primary-dark: #2f4ac4;
+      --primary-glow: rgba(59,91,219,0.22);
+      --success:      #0ca678;
+      --danger:       #fa5252;
+      --text-dark:    #1a1a2e;
+      --text-mid:     #495057;
+      --text-muted:   #868e96;
+      --border:       rgba(206,212,218,0.8);
+      --font: 'Inter', -apple-system, sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font);
+      background: #f0f4ff;
+    }
+
+    /* ── ANIMATED BACKGROUND ── */
+    .bg {
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse at top left, rgba(99,139,255,0.18) 0%, transparent 55%),
+        radial-gradient(ellipse at bottom right, rgba(16,185,129,0.14) 0%, transparent 55%),
+        radial-gradient(ellipse at top right, rgba(168,130,255,0.10) 0%, transparent 50%),
+        linear-gradient(160deg, #eef2ff 0%, #f8fafc 45%, #f0fdf9 100%);
+      overflow: hidden;
+    }
+
+    .bg-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.45;
+      animation: blobMove 14s ease-in-out infinite;
+    }
+    .blob-1 {
+      width: 550px; height: 550px;
+      background: radial-gradient(circle, rgba(99,139,255,0.35), transparent 65%);
+      top: -160px; left: -160px;
+      animation-duration: 16s;
+    }
+    .blob-2 {
+      width: 450px; height: 450px;
+      background: radial-gradient(circle, rgba(16,185,129,0.25), transparent 65%);
+      bottom: -120px; right: -120px;
+      animation-duration: 12s; animation-delay: -5s;
+    }
+    .blob-3 {
+      width: 320px; height: 320px;
+      background: radial-gradient(circle, rgba(168,130,255,0.2), transparent 65%);
+      top: 50%; left: 55%;
+      transform: translate(-50%,-50%);
+      animation-duration: 18s; animation-delay: -9s;
+    }
+    @keyframes blobMove {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33%       { transform: translate(35px, -35px) scale(1.05); }
+      66%       { transform: translate(-25px, 25px) scale(0.96); }
+    }
+
+    /* Subtle noise texture */
+    .bg-noise {
+      position: absolute; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.018'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    /* ── PAGE LAYOUT ── */
+    .page {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    /* Back link - Modern Refined */
+    .back-link {
+      position: fixed; top: 32px; left: 40px;
+      display: flex; align-items: center; justify-content: center;
+      width: 46px; height: 46px; border-radius: 50%;
+      color: #7c8db5; background: rgba(255,255,255,0.6);
+      border: 1px solid rgba(255,255,255,0.8);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 100; text-decoration: none;
+    }
+    .back-link span {
+      position: absolute; left: 100%; margin-left: 12px;
+      background: #1e293b; color: #fff; padding: 5px 12px;
+      border-radius: 8px; font-size: 12px; font-weight: 600;
+      white-space: nowrap; opacity: 0; transform: translateX(-10px);
+      transition: all 0.2s ease; pointer-events: none;
+    }
+    .back-link:hover {
+      background: #fff; color: #3b5bdb;
+      box-shadow: 0 8px 25px rgba(59,91,219,0.15);
+      transform: scale(1.05);
+    }
+    .back-link:hover span { opacity: 1; transform: translateX(0); }
+
+    /* ── CARD ── */
+    .card {
+      width: 100%; max-width: 390px;
+      background: rgba(255,255,255,0.85);
+      border: 1px solid rgba(255,255,255,0.95);
+      border-radius: 24px;
+      padding: 30px 28px;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow:
+        0 20px 60px rgba(99,139,255,0.10),
+        0 8px 32px rgba(0,0,0,0.07),
+        0 0 0 1px rgba(255,255,255,0.9) inset;
+      animation: cardIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(40px) scale(0.96); filter: blur(5px); }
+      to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+
+    /* Shake animation for error */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+
+    /* ── LOGO ── */
+    .logo-area {
+      display: flex; align-items: center; gap: 13px;
+      margin-bottom: 32px;
+    }
+    .logo-icon {
+      width: 50px; height: 50px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #3b5bdb 0%, #4dabf7 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 10px 30px rgba(59,91,219,0.45);
+      flex-shrink: 0;
+    }
+    .logo-name {
+      font-size: 19px; font-weight: 800;
+      color: #1e293b; letter-spacing: -0.4px; line-height: 1.1;
+    }
+    .logo-name em { font-style: normal; color: #3b5bdb; }
+    .logo-tag {
+      font-size: 11px; font-weight: 600;
+      color: #94a3b8;
+      letter-spacing: 1px; text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* ── HEADINGS ── */
+    .card-title {
+      font-size: 24px; font-weight: 800;
+      color: #1e293b; letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+    .card-sub {
+      font-size: 14px; color: #64748b;
+      margin-bottom: 24px; line-height: 1.5;
+    }
+
+    /* ── ALERTS ── */
+    .alert {
+      border-radius: 11px; padding: 12px 14px;
+      font-size: 13px; font-weight: 500;
+      margin-bottom: 16px;
+      display: none; align-items: flex-start; gap: 9px;
+    }
+    .alert.show { display: flex; }
+    .alert-err  { background: #fff1f1; border: 1px solid #fecaca; color: #b91c1c; }
+    .alert-ok   { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+
+    /* ── DEMO TILE ── */
+    .demo-tile {
+      background: linear-gradient(135deg, #eff6ff, #e0f2fe);
+      border: 1.5px dashed rgba(59,91,219,0.3);
+      border-radius: 13px; padding: 13px 16px;
+      margin-bottom: 22px; cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex; align-items: center; gap: 11px;
+      position: relative; overflow: hidden;
+    }
+    .demo-tile::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.6s;
+    }
+    .demo-tile:hover::before { transform: translateX(100%); }
+    
+    @keyframes pulse-border {
+      0% { box-shadow: 0 0 0 0 rgba(59,91,219,0.3); }
+      70% { box-shadow: 0 0 0 8px rgba(59,91,219,0); }
+      100% { box-shadow: 0 0 0 0 rgba(59,91,219,0); }
+    }
+    .demo-pulse { animation: pulse-border 2s infinite; }
+    .demo-tile:hover {
+      background: linear-gradient(135deg, #dbeafe, #cffafe);
+      border-color: rgba(59,91,219,0.55);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(59,91,219,0.12);
+    }
+    .demo-tile-icon { font-size: 18px; flex-shrink: 0; }
+    .demo-tile-body { flex: 1; }
+    .demo-tile-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+      text-transform: uppercase; color: #3b5bdb;
+      margin-bottom: 2px;
+    }
+    .demo-tile-creds { font-size: 12px; color: #64748b; }
+    .demo-tile-creds em { font-style: normal; color: #1e40af; font-weight: 600; }
+    .demo-tile-arr { color: #3b5bdb; font-size: 15px; transition: transform 0.2s; opacity: 0.5; }
+    .demo-tile:hover .demo-tile-arr { transform: translateX(4px); opacity: 1; }
+
+    /* ── FORM ── */
+    .form-group { margin-bottom: 16px; }
+
+    .f-label {
+      display: block; font-size: 11.5px; font-weight: 700;
+      color: #475569; margin-bottom: 8px;
+      text-transform: uppercase; letter-spacing: 0.7px;
+    }
+    .f-label .req { color: var(--danger); margin-left: 2px; }
+
+    .f-input {
+      width: 100%; padding: 13px 16px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 11px;
+      font-size: 14px; font-family: var(--font);
+      color: #1e293b; outline: none;
+      transition: all 0.22s;
+    }
+    .f-input::placeholder { color: #94a3b8; }
+    .f-input:hover {
+      background: #fff;
+      border-color: #94a3b8;
+    }
+    .f-input:focus {
+      background: #fff;
+      border-color: #3b5bdb;
+      box-shadow: 0 0 0 4px rgba(59,91,219,0.1);
+    }
+    .f-input.err, .f-select.err { border-color: #fa5252; box-shadow: 0 0 0 4px rgba(250,82,82,0.1); background: #fffcfc; }
+    .f-input.ok  { border-color: #0ca678; box-shadow: 0 0 0 4px rgba(12,166,120,0.1); background: #fcfdfc; }
+
+    .pw-wrap { position: relative; }
+    .pw-wrap .f-input { padding-right: 48px; }
+    .pw-eye {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      color: #94a3b8; font-size: 17px;
+      transition: color 0.2s; padding: 4px; line-height: 1;
+    }
+    .pw-eye:hover { color: #3b5bdb; }
+
+    .f-err {
+      font-size: 12px; color: #e03131;
+      margin-top: 5px; font-weight: 500; display: none;
+    }
+    .f-err.show { display: block; }
+
+    /* ── REMEMBER + FORGOT ── */
+    .row-between {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .check-label {
+      display: flex; align-items: center; gap: 8px; cursor: pointer;
+    }
+    .check-label input[type="checkbox"] {
+      width: 16px; height: 16px; accent-color: #3b5bdb;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .check-label span {
+      font-size: 13px; color: #64748b;
+      user-select: none;
+    }
+    .forgot-link {
+      font-size: 13px; color: #3b5bdb; font-weight: 600;
+      text-decoration: none; transition: color 0.2s;
+    }
+    .forgot-link:hover { color: #2f4ac4; text-decoration: underline; }
+
+    /* ── SUBMIT ── */
+    .submit-btn {
+      width: 100%; padding: 15px;
+      background: linear-gradient(135deg, #3b5bdb, #2f4ac4);
+      color: #fff; border: none; border-radius: 13px;
+      font-size: 15px; font-weight: 700; font-family: var(--font);
+      cursor: pointer; transition: all 0.3s;
+      box-shadow: 0 8px 24px rgba(59,91,219,0.4);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      letter-spacing: 0.2px;
+    }
+    .submit-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(59,91,219,0.55);
+      background: linear-gradient(135deg, #4263eb, #3b5bdb);
+    }
+    .submit-btn:active:not(:disabled) { transform: translateY(0); }
+    .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    .spin-icon {
+      width: 16px; height: 16px; flex-shrink: 0;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    /* ── DIVIDER + FOOTER ── */
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 22px 0;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px;
+      background: #e2e8f0;
+    }
+    .divider span { font-size: 12px; color: #94a3b8; font-weight: 500; }
+
+    .card-footer {
+      text-align: center; font-size: 14px;
+      color: #64748b;
+    }
+    .card-footer a {
+      color: #3b5bdb; font-weight: 600; text-decoration: none;
+    }
+    .card-footer a:hover { color: #2f4ac4; text-decoration: underline; }
+
+    /* status dots at bottom */
+    .status-strip {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      margin-top: 24px;
+    }
+    .status-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #0ca678;
+      box-shadow: 0 0 8px rgba(12,166,120,0.6);
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%,100% { opacity:1; } 50% { opacity:0.5; }
+    }
+    .status-txt { font-size: 11px; color: #94a3b8; font-weight: 500; }
+
+    @media (max-width: 480px) {
+      .card { padding: 28px 20px; border-radius: 20px; }
+      .card-title { font-size: 20px; }
+      .back-link { top: 16px; left: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="bg">
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+  <div class="bg-blob blob-3"></div>
+  <div class="bg-noise"></div>
+</div>
+
+<!-- Back -->
+<a href="index.html" class="back-link">
+  <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+  </svg>
+  <span>Bosh sahifaga qaytish</span>
+</a>
+
+<div class="page">
+  <div class="card">
+
+    <!-- Logo -->
+    <div class="logo-area">
+      <div class="logo-icon">🏥</div>
+      <div class="logo-info">
+        <div class="logo-name">Med<em>Smart</em> AI</div>
+        <div class="logo-tag">Engine v2.0</div>
+      </div>
+    </div>
+
+    <h1 class="card-title">Xush kelibsiz 👋</h1>
+    <p class="card-sub">Hisobingizga kiring va AI tahlilni boshlang</p>
+
+    <!-- Alerts -->
+    <div id="login-error" class="alert alert-err">
+      <span>⚠</span><span id="error-text"></span>
+    </div>
+    <div id="login-success" class="alert alert-ok">
+      <span>✅</span><span id="success-text"></span>
+    </div>
+
+    <!-- Demo tile -->
+    <div class="demo-tile demo-pulse" id="demo-login-btn" title="Bosib avtomatik to'ldirish">
+      <div class="demo-tile-icon">⚡</div>
+      <div class="demo-tile-body">
+        <div class="demo-tile-label">Demo kirish — 1 bosish</div>
+        <div class="demo-tile-creds"><em>patient@medsmart.uz</em> / Patient123!</div>
+      </div>
+      <div class="demo-tile-arr">→</div>
+    </div>
+
+    <!-- Form -->
+    <form id="login-form" novalidate>
+      <div class="form-group">
+        <label class="f-label" for="email">Email manzil <span class="req">*</span></label>
+        <input type="email" id="email" class="f-input"
+          placeholder="ism@example.com" autocomplete="email" required/>
+        <div class="f-err" id="email-error"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="f-label" for="password">Parol <span class="req">*</span></label>
+        <div class="pw-wrap">
+          <input type="password" id="password" class="f-input"
+            placeholder="••••••••••" autocomplete="current-password" required/>
+          <button type="button" class="pw-eye" id="toggle-pw" aria-label="Ko'rsat/yashir">👁</button>
+        </div>
+        <div class="f-err" id="password-error"></div>
+      </div>
+
+      <div class="row-between">
+        <label class="check-label">
+          <input type="checkbox" id="remember"/>
+          <span>Meni eslab qol</span>
+        </label>
+        <span id="forgot-pw-note" style="font-size:12.5px; color:#64748b;">Parolni tiklash uchun administrator bilan bog'laning</span>
+      </div>
+
+      <button type="submit" id="login-btn" class="submit-btn">
+        🔐&nbsp; Kirish
+      </button>
+    </form>
+
+    <div class="divider"><span>yoki</span></div>
+
+    <div class="card-footer">
+      Hisobingiz yo'qmi? <a href="register.html">Ro'yxatdan o'tish →</a>
+    </div>
+
+    <div class="status-strip">
+      <div class="status-dot"></div>
+      <span class="status-txt">MedSmart AI — Barcha tizimlar faol</span>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/validation.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  Auth.init({ redirectLogged: true });
+
+  const form       = document.getElementById('login-form');
+  const btn        = document.getElementById('login-btn');
+  const errBox     = document.getElementById('login-error');
+  const errTxt     = document.getElementById('error-text');
+  const succBox    = document.getElementById('login-success');
+  const succTxt    = document.getElementById('success-text');
+  const emailInput = document.getElementById('email');
+  const pwInput    = document.getElementById('password');
+  const rememberCk = document.getElementById('remember');
+
+  function showErr(msg)  { 
+    errTxt.textContent = msg; 
+    errBox.classList.add('show'); 
+    succBox.classList.remove('show');
+    document.querySelector('.card').classList.add('shake');
+    setTimeout(() => document.querySelector('.card').classList.remove('shake'), 500);
+  }
+  function showOk(html)  { succTxt.innerHTML  = html; succBox.classList.add('show'); errBox.classList.remove('show'); }
+  function hideAll()     { errBox.classList.remove('show'); succBox.classList.remove('show'); }
+
+  function markErr(id, msg) {
+    const el = document.getElementById(id+'-error');
+    const ip = document.getElementById(id);
+    if (el) { el.textContent = msg; el.classList.add('show'); }
+    if (ip) { ip.classList.add('err'); ip.classList.remove('ok'); }
+  }
+  function markOk(id) {
+    const el = document.getElementById(id+'-error');
+    const ip = document.getElementById(id);
+    if (el) { el.textContent = ''; el.classList.remove('show'); }
+    if (ip) { ip.classList.remove('err'); ip.classList.add('ok'); }
+  }
+  function checkEmail(v) {
+    if (!v) { markErr('email','Email manzilini kiriting'); return false; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { markErr('email',"To'g'ri email kiriting"); return false; }
+    markOk('email'); return true;
+  }
+  function checkPw(v) {
+    if (!v || v.length < 6) { markErr('password',"Parol kamida 6 ta belgi bo'lishi kerak"); return false; }
+    markOk('password'); return true;
+  }
+
+  // Remember me - load
+  const saved = localStorage.getItem('medsmart_remembered_email');
+  if (saved) { emailInput.value = saved; rememberCk.checked = true; }
+
+  // Toggle password
+  document.getElementById('toggle-pw').addEventListener('click', () => {
+    const isText = pwInput.type === 'text';
+    pwInput.type = isText ? 'password' : 'text';
+    document.getElementById('toggle-pw').textContent = isText ? '👁' : '🙈';
+  });
+
+  // Demo fill
+  document.getElementById('demo-login-btn').addEventListener('click', () => {
+    emailInput.value = 'patient@medsmart.uz';
+    pwInput.value    = 'Patient123!';
+    markOk('email'); markOk('password'); hideAll();
+  });
+  
+  // Add Doctor Demo (Senior addition)
+  const docDemo = document.createElement('div');
+  docDemo.className = 'demo-tile';
+  docDemo.style.marginTop = '10px';
+  docDemo.innerHTML = `
+    <div style="font-size:14px;font-weight:700;">👨‍⚕️ Doktor Demo</div>
+    <div style="font-size:11px;color:#64748b;">doctor@medsmart.uz / Doctor123!</div>
+  `;
+  docDemo.onclick = () => {
+    emailInput.value = 'doctor@medsmart.uz';
+    pwInput.value    = 'Doctor123!';
+    markOk('email'); markOk('password'); hideAll();
+  };
+  document.querySelector('.demo-tile').parentNode.insertBefore(docDemo, document.querySelector('.demo-tile').nextSibling);
+
+  // Parolni tiklash frontend orqali emas, administrator CLI orqali amalga oshiriladi (10B)
+
+  emailInput.addEventListener('blur', () => checkEmail(emailInput.value.trim()));
+  pwInput.addEventListener('blur',    () => checkPw(pwInput.value));
+
+  // Submit
+  form.addEventListener('submit', async e => {
+    e.preventDefault(); hideAll();
+    const email = emailInput.value.trim();
+    const pw    = pwInput.value;
+    if (!checkEmail(email) | !checkPw(pw)) return;
+
+    if (rememberCk.checked) localStorage.setItem('medsmart_remembered_email', email);
+    else localStorage.removeItem('medsmart_remembered_email');
+
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spin-icon"></div> Kirilmoqda...';
+
+    try {
+      const user = await window.auth.login(email, pw);
+      btn.innerHTML = '✅ Muvaffaqiyatli!';
+      btn.style.background = 'linear-gradient(135deg,#0b7a4e,#0ca678)';
+      btn.style.boxShadow  = '0 8px 24px rgba(12,166,120,0.45)';
+      
+      // Senior-level role-based routing
+      setTimeout(() => { 
+        if (user && user.role === 'admin') {
+          window.location.href = CONFIG.PAGES.ADMIN_DASHBOARD || 'admin-dashboard.html';
+        } else if (user && user.role === 'doctor') {
+          window.location.href = 'doctor-dashboard.html';
+        } else {
+          window.location.href = CONFIG.PAGES.DASHBOARD || 'dashboard.html';
+        }
+      }, 600);
+    } catch (err) {
+      showErr(err.message || "Email yoki parol noto'g'ri");
+      btn.disabled = false;
+      btn.innerHTML = '🔐&nbsp; Kirish';
+    }
+  });
+</script>
+</body>
+</html>

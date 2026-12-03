@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Klinik Hisobotlar | Doctor Panel</title>
+  <link rel="stylesheet" href="css/main.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --bg-clinical: #f0fdfa;
+    }
+    body { background-color: var(--bg-clinical); }
+    .sidebar { background: linear-gradient(180deg, #134e4a 0%, #0f766e 100%); }
+    .report-card { 
+      background: white; border-radius: 16px; padding: 24px; 
+      border-left: 4px solid var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-badge" style="background: linear-gradient(135deg, #0d9488, #2dd4bf); color:#fff;">🩺</div>
+      <div>
+        <div style="color:#fff; font-weight:800; font-size:18px; letter-spacing: -0.5px;">MedSmart<span style="color:#2dd4bf;"> DOCTOR</span></div>
+        <div style="color:rgba(255,255,255,0.4); font-size:11px; font-weight:500;">Clinical Dashboard</div>
+      </div>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="avatar js-user-avatar">D</div>
+      <div style="min-width:0; flex:1;">
+        <div style="font-size:13px; font-weight:700; color:#fff;" class="js-user-name truncate">Dr. Senior</div>
+        <div style="display:flex; align-items:center; gap:6px;"><div class="user-status"></div><span style="font-size:11px; color:rgba(255,255,255,0.45);">Shifokor</span></div>
+      </div>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">KLINIK</div>
+      <a href="doctor-dashboard.html"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+      <a href="doctor-patients.html"><i data-lucide="users"></i> Bemorlar</a>
+      <a href="doctor-reports.html" class="active"><i data-lucide="file-text"></i> Hisobotlar</a>
+      <div class="sidebar-section-label">SOZLAMALAR</div>
+      <a href="settings.html"><i data-lucide="settings"></i> Profil</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="#" class="js-logout"><i data-lucide="log-out"></i> Chiqish</a>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <div class="page-header">
+      <h2>📊 Klinik Hisobotlar</h2>
+      <p>Klinik statistika va tahliliy hisobotlar markazi</p>
+    </div>
+
+    <div id="demo-reports-notice" style="margin-bottom:20px; padding:12px 16px; border-radius:12px; background:#fef3c7; border:1px solid #f59e0b; color:#92400e; font-size:13.5px; font-weight:600; display:flex; align-items:center; gap:10px;">
+      <span>⚠️</span>
+      <span>Namuna (demo ma'lumot) — ushbu sahifadagi grafik va hisobot bloklari hozircha maket ko'rinishida, real klinik ma'lumotlarga ulanmagan.</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="report-card">
+        <h4 style="margin-bottom:8px;">📈 Haftalik Trend</h4>
+        <p class="text-sm text-muted">Kasallanish holatlari bo'yicha haftalik tahlil.</p>
+        <div style="height:120px; background:#f8fafc; border-radius:12px; margin-top:16px; display:flex; align-items:center; justify-content:center; color:#94a3b8;">
+           <i data-lucide="bar-chart-2"></i> [Grafik tayyorlanmoqda]
+        </div>
+      </div>
+      <div class="report-card">
+        <h4 style="margin-bottom:8px;">📋 Risk Analitikasi</h4>
+        <p class="text-sm text-muted">Bemorlar orasidagi yuqori risk guruhlari taqsimoti.</p>
+        <div style="height:120px; background:#f8fafc; border-radius:12px; margin-top:16px; display:flex; align-items:center; justify-content:center; color:#94a3b8;">
+           <i data-lucide="pie-chart"></i> [Diagramma tayyorlanmoqda]
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-24">
+      <div class="card-body text-center py-48">
+        <div style="font-size:48px; margin-bottom:16px;">🔬</div>
+        <h3>Kengaytirilgan Analitika</h3>
+        <p class="text-muted" style="max-width:400px; margin: 12px auto;">Tez orada bu bo'limda AI orqali generatsiya qilingan umumiy klinik hisobotlarni yuklab olish imkoniyati yaratiladi.</p>
+        <button class="btn btn-primary mt-16" disabled>Tez orada...</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/api.js"></script>
+<script>
+  lucide.createIcons();
+  (async () => {
+    await auth.checkAuth({ requiredRole: 'doctor' });
+    const user = auth.getUser();
+    document.querySelector('.js-user-name').textContent = user?.name || 'Doctor';
+    
+    document.querySelectorAll('.js-logout').forEach(el => {
+      el.addEventListener('click', (e) => { e.preventDefault(); auth.logout(); });
+    });
+  })();
+</script>
+</body>
+</html>

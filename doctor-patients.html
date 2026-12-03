@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bemorlar Ro'yxati | Doctor Panel</title>
+  <link rel="stylesheet" href="css/main.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --bg-clinical: #f0fdfa;
+    }
+
+    body {
+      background-color: var(--bg-clinical);
+    }
+
+    .sidebar {
+      background: linear-gradient(180deg, #134e4a 0%, #0f766e 100%);
+    }
+
+    .risk-badge {
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .badge-low {
+      background: #f0fdf4;
+      color: #16a34a;
+      border: 1px solid #dcfce7;
+    }
+
+    .badge-medium {
+      background: #fffbeb;
+      color: #d97706;
+      border: 1px solid #fef3c7;
+    }
+
+    .badge-high {
+      background: #fff7ed;
+      color: #ea580c;
+      border: 1px solid #ffedd5;
+    }
+
+    .badge-critical {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fee2e2;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-badge" style="background: linear-gradient(135deg, #0d9488, #2dd4bf); color:#fff;">🩺</div>
+        <div>
+          <div style="color:#fff; font-weight:800; font-size:18px; letter-spacing: -0.5px;">MedSmart<span
+              style="color:#2dd4bf;"> DOCTOR</span></div>
+          <div style="color:rgba(255,255,255,0.4); font-size:11px; font-weight:500;">Clinical Dashboard</div>
+        </div>
+      </div>
+
+      <div class="sidebar-user">
+        <div class="avatar js-user-avatar">D</div>
+        <div style="min-width:0; flex:1;">
+          <div style="font-size:13px; font-weight:700; color:#fff;" class="js-user-name truncate">Dr. Senior</div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <div class="user-status"></div><span style="font-size:11px; color:rgba(255,255,255,0.45);">Shifokor</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="sidebar-section-label">KLINIK</div>
+        <a href="doctor-dashboard.html"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+        <a href="doctor-patients.html" class="active"><i data-lucide="users"></i> Bemorlar</a>
+        <a href="doctor-reports.html"><i data-lucide="file-text"></i> Hisobotlar</a>
+        <div class="sidebar-section-label">SOZLAMALAR</div>
+        <a href="settings.html"><i data-lucide="settings"></i> Profil</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="#" class="js-logout"><i data-lucide="log-out"></i> Chiqish</a>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <div class="page-header">
+        <h2>📋 Bemorlar Monitoringi</h2>
+        <p>Barcha ro'yxatdan o'tgan bemorlar va ularning so'nggi risk ko'rsatkichlari</p>
+      </div>
+
+      <div class="card mb-24">
+        <div class="card-header">
+          <h4>Bemorlar ro'yxati</h4>
+          <div class="flex gap-8">
+            <input type="text" id="patient-search" placeholder="Ism yoki email..." class="btn-ghost"
+              style="padding:8px 16px;border-radius:12px;min-width:250px;background:#fff;">
+          </div>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <div class="table-wrap">
+            <table id="patients-table">
+              <thead>
+                <tr>
+                  <th>Bemor Ismi</th>
+                  <th>Email</th>
+                  <th>Ro'yxatdan o'tgan</th>
+                  <th>Oxirgi Risk</th>
+                  <th>Ball</th>
+                  <th>Amal</th>
+                </tr>
+              </thead>
+              <tbody id="patients-tbody">
+                <tr>
+                  <td colspan="6" class="text-center py-32"><span class="spinner"></span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+    (async () => {
+      const okAuth = await auth.checkAuth({ requiredRole: 'doctor' });
+      if (!okAuth) return;
+
+      const esc = typeof escapeHtml === 'function'
+        ? escapeHtml
+        : (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+
+      let allPatients = [];
+
+      function renderPatientsError(message) {
+        const tbody = document.getElementById('patients-tbody');
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-24" style="color:#b91c1c;font-weight:600;">${esc(message)}</td></tr>`;
+      }
+
+      const loadPatients = async () => {
+        try {
+          const res = await api.doctor.patients({ silent: true });
+          if (res?.success) {
+            allPatients = res.data?.patients || [];
+            renderPatients(allPatients);
+          } else {
+            const statusCode = res?.status ? ` (${res.status})` : '';
+            renderPatientsError((res?.message || 'Bemorlar ro\'yxatini yuklab bo\'lmadi') + statusCode);
+          }
+        } catch (err) {
+          console.error(err);
+          renderPatientsError(err?.message || 'Server bilan aloqa xatosi');
+        }
+      };
+
+      function renderPatients(list) {
+        const tbody = document.getElementById('patients-tbody');
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center py-24">Sizga biriktirilgan bemorlar topilmadi</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map(p => {
+          const latest = p?.aiResults?.[0];
+          let lvlBadge = '';
+          let scoreText = '';
+          if (!latest) {
+            lvlBadge = '<span class="text-muted text-sm">—</span>';
+            scoreText = '<span class="text-muted text-sm">—</span>';
+          } else if (latest.locked) {
+            if (latest.safetyAlert) {
+              lvlBadge = '<span class="risk-badge badge-critical" style="background:#fee2e2;color:#991b1b;font-weight:700;">🚨 Kritik belgi</span>';
+            } else {
+              lvlBadge = '<span class="risk-badge" style="background:#f1f5f9;color:#64748b;font-weight:600;">🔒 Yopiq</span>';
+            }
+            scoreText = '<span style="color:#64748b;font-size:12px;font-weight:600;">Yopiq — avval tashxis yozing</span>';
+          } else {
+            const lvl = (latest.riskLevel || 'Noma\'lum').toUpperCase();
+            const rawBadge = (latest.riskLevel || 'low').toLowerCase();
+            const badgeClass = ['low', 'medium', 'high', 'critical'].includes(rawBadge) ? `badge-${rawBadge}` : 'badge-low';
+            lvlBadge = `<span class="risk-badge ${badgeClass}">${esc(lvl)}</span>`;
+            const score = latest.overallRiskScore ?? '--';
+            scoreText = `<span style="font-weight:700;">${esc(score)}${score !== '--' ? '%' : ''}</span>`;
+          }
+
+          const createdDate = p?.createdAt ? new Date(p.createdAt).toLocaleDateString('uz-UZ') : '--';
+          return `
+          <tr>
+            <td><strong>${esc(p?.name || 'Noma\'lum')}</strong></td>
+            <td>${esc(p?.email || '--')}</td>
+            <td>${esc(createdDate)}</td>
+            <td>${lvlBadge}</td>
+            <td>${scoreText}</td>
+            <td>
+              <button class="btn btn-ghost btn-sm" onclick="location.href='doctor-patient-detail.html?id=${Number(p?.id)}'">Tarix →</button>
+            </td>
+          </tr>
+        `;
+        }).join('');
+      }
+
+      // Search logic
+      document.getElementById('patient-search')?.addEventListener('input', (e) => {
+        const term = e.target.value.toLowerCase();
+        const filtered = allPatients.filter(p =>
+          p.name.toLowerCase().includes(term) || p.email.toLowerCase().includes(term)
+        );
+        renderPatients(filtered);
+      });
+
+      loadPatients();
+      document.querySelectorAll('.js-logout').forEach(el => {
+        el.addEventListener('click', (e) => { e.preventDefault(); auth.logout(); });
+      });
+    })();
+  </script>
+</body>
+
+</html>

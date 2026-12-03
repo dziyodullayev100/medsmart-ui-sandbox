@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tahlillar Tarixi — MedSmart AI Engine</title>
+  <link rel="stylesheet" href="css/main.css?v=2"/>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .filter-bar {
+      display:flex; gap:12px; flex-wrap:wrap; align-items:center;
+      padding:16px 0; margin-bottom:16px;
+    }
+    .filter-bar select, .filter-bar input {
+      padding:9px 14px; border:1px solid var(--border); border-radius:var(--radius-sm);
+      font-size:14px; font-family:inherit; color:var(--text-dark);
+      background:var(--white); outline:none; transition:var(--transition);
+    }
+    .filter-bar select:focus, .filter-bar input:focus {
+      border-color:var(--primary); box-shadow:0 0 0 3px rgba(26,86,219,0.10);
+    }
+    .search-wrap { position:relative; flex:1; min-width:160px; }
+    .search-wrap input { width:100%; padding-left:36px; }
+    .search-icon { position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:16px; pointer-events:none; }
+    .empty-history { text-align:center; padding:60px 24px; }
+    .detail-modal .module-result { margin-bottom:16px; }
+    .detail-modal .module-result h5 { font-size:14px; font-weight:700; margin-bottom:6px; }
+    @media(max-width:768px){
+      .filter-bar { gap:8px; }
+      .filter-bar select { font-size:13px; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-badge">🏥</div>
+      <div>
+        <div style="color:#fff; font-weight:800; font-size:18px; letter-spacing: -0.5px;">
+          MedSmart<span style="color:var(--primary);"> AI</span>
+        </div>
+        <div style="color:rgba(255,255,255,0.4); font-size:11px; font-weight:500;">Intelligence Engine</div>
+      </div>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="avatar js-user-avatar">M</div>
+      <div style="min-width:0; flex:1;">
+        <div style="font-size:13px; font-weight:700; color:#fff;" class="js-user-name truncate">Malika Yusupova</div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <div class="user-status"></div>
+          <span style="font-size:11px; color:rgba(255,255,255,0.45);" class="js-user-role">Bemor</span>
+        </div>
+      </div>
+      <i data-lucide="chevron-right" style="width:14px; color:rgba(255,255,255,0.2);"></i>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">ASOSIY</div>
+      <a href="dashboard.html"><i data-lucide="layout-dashboard"></i> Bosh sahifa</a>
+      <a href="data-input.html"><i data-lucide="file-text"></i> Ma'lumot kiriting</a>
+      <a href="file-upload.html"><i data-lucide="folder-up"></i> Fayl yuklash</a>
+
+      <div class="sidebar-section-label">TAHLIL</div>
+      <a href="ai-results.html"><i data-lucide="brain-circuit"></i> AI Tahlil</a>
+      <a href="history.html" class="active"><i data-lucide="history"></i> Tarix</a>
+
+      <div class="sidebar-section-label">BOSHQALAR</div>
+      <a href="settings.html"><i data-lucide="settings"></i> Sozlamalar</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="login.html" class="js-logout"><i data-lucide="log-out"></i> Chiqish</a>
+    </div>
+  </aside>
+  <button class="sidebar-toggle" id="sidebar-toggle">☰</button>
+
+  <main class="main-content">
+    <div class="page-header flex justify-between items-center">
+      <div>
+        <h2>📋 Tahlillar Tarixi</h2>
+        <p class="text-muted text-sm">Barcha o'tkazilgan AI tahlillaringiz</p>
+      </div>
+      <div class="flex gap-8">
+        <button class="btn btn-primary" onclick="window.location.href='data-input.html'">➕ Yangi tahlil</button>
+        <button class="btn btn-ghost btn-sm" id="export-btn">📥 CSV eksport</button>
+      </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+      <select id="filter-risk">
+        <option value="">Barcha xavf darajalari</option>
+        <option value="HIGH">🔴 Yuqori (HIGH)</option>
+        <option value="MEDIUM">🟡 O'rtacha (MEDIUM)</option>
+        <option value="LOW">🟢 Past (LOW)</option>
+      </select>
+      <select id="filter-type">
+        <option value="">Barcha turlar</option>
+        <option value="full">To'liq tahlil</option>
+        <option value="seasonal">Mavsumiy</option>
+        <option value="rules">Qoida bahosi</option>
+      </select>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="Kasallik, sana bo'yicha qidirish..."/>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="clear-filters">✕ Tozalash</button>
+    </div>
+
+    <!-- TABLE CARD -->
+    <div class="card">
+      <div class="card-body" style="padding:0;">
+        <div class="table-wrap">
+          <table class="responsive-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Sana</th>
+                <th>Tur</th>
+                <th>Simptomlar</th>
+                <th>Xavf</th>
+                <th>Qoida darajasi</th>
+                <th>Ball</th>
+                <th>Amallar</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody">
+              <tr><td colspan="8" style="text-align:center;padding:32px;">
+                <span class="spinner spinner-dark"></span> Yuklanmoqda...
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="card-footer">
+        <div class="flex justify-between items-center flex-wrap gap-8">
+          <span class="text-sm text-muted" id="pagination-info">— natija</span>
+          <div class="pagination" id="pagination"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detail-modal-overlay">
+  <div class="modal detail-modal" id="detail-modal">
+    <div class="modal-header">
+      <h4 id="modal-title">Tahlil Tafsilotlari</h4>
+      <button class="btn btn-ghost btn-sm btn-icon" id="modal-close">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body">
+      <div class="text-center text-muted">Yuklanmoqda...</div>
+    </div>
+    <div class="modal-footer">
+      <a href="ai-results.html" class="btn btn-primary btn-sm">📊 To'liq ko'rish</a>
+      <button class="btn btn-ghost btn-sm" id="modal-close2">Yopish</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/api.js"></script>
+<script>
+  Auth.init({ requireLogin: true });
+  lucide.createIcons();
+  // Sidebar toggle
+  const sidebarToggle = document.getElementById('sidebar-toggle')
+  const sidebar       = document.querySelector('.sidebar')
+  const mainContent   = document.querySelector('.main-content')
+
+  // Create overlay if not exists
+  let overlay = document.querySelector('.sidebar-overlay')
+  if (!overlay) {
+    overlay = document.createElement('div')
+    overlay.className = 'sidebar-overlay'
+    document.body.appendChild(overlay)
+  }
+
+  function openSidebar() {
+    sidebar?.classList.add('open')
+    overlay.classList.add('show')
+    document.body.style.overflow = 'hidden'
+  }
+
+  function closeSidebar() {
+    sidebar?.classList.remove('open')
+    overlay.classList.remove('show')
+    document.body.style.overflow = ''
+  }
+
+  sidebarToggle?.addEventListener('click', () => {
+    if (sidebar?.classList.contains('open')) {
+      closeSidebar()
+    } else {
+      openSidebar()
+    }
+  })
+
+  // Close on overlay click
+  overlay.addEventListener('click', closeSidebar)
+
+  // Close on nav link click (mobile)
+  document.querySelectorAll('.sidebar-nav a, .sidebar-footer a').forEach(link => {
+    link.addEventListener('click', () => {
+      if (window.innerWidth < 768) closeSidebar()
+    })
+  })
+
+  // Close on ESC
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeSidebar()
+  })
+
+  // On resize: auto-close sidebar
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 768) closeSidebar()
+  })
+
+  let allHistory = [];
+  let currentPage = 1;
+  const PAGE_SIZE = 10;
+
+  const formatAppDate = (dateStr) => {
+    if (!dateStr) return '—';
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return '—';
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    return `${dd}.${mm}.${yyyy}`;
+  };
+
+  /* ── Load ── */
+  (async () => {
+    try {
+      const res = await api.history.list({ page: 1, limit: 100 });
+      allHistory = res?.data?.data || [];
+      render();
+    } catch (err) {
+      const esc = typeof escapeHtml === 'function' ? escapeHtml : (s) => String(s ?? '');
+      document.getElementById('history-tbody').innerHTML =
+        `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--danger);">⚠ Ma'lumot yuklanmadi: ${esc(err.message)}</td></tr>`;
+    }
+  })();
+
+  /* ── Render ── */
+  const render = () => {
+    const tbody  = document.getElementById('history-tbody');
+    const risk   = document.getElementById('filter-risk').value;
+    const type   = document.getElementById('filter-type').value;
+    const search = document.getElementById('search-input').value.toLowerCase();
+
+    const filtered = allHistory.filter(r => {
+      const lvl = (r.riskLevel || '').toUpperCase();
+      const matchRisk   = !risk   || lvl === risk;
+      const matchType   = !type   || r.analysisType === type;
+      const symptoms    = r.userData?.currentSymptoms || [];
+      const matchSearch = !search ||
+        formatAppDate(r.createdAt).includes(search) ||
+        symptoms.some(s => s.toLowerCase().includes(search)) ||
+        (r.analysisType || '').toLowerCase().includes(search);
+      return matchRisk && matchType && matchSearch;
+    });
+
+    const total = filtered.length;
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const page  = filtered.slice(start, start + PAGE_SIZE);
+
+    document.getElementById('pagination-info').textContent =
+      total ? `${total} ta natijadan ${start+1}–${Math.min(start+PAGE_SIZE, total)} tasi` : '0 natija';
+
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="8">
+        <div class="empty-history">
+          <div style="font-size:48px;">📋</div>
+          <h4 class="mt-16">Hali tahlil yo'q</h4>
+          <p class="text-muted mt-8">Tarix bo'sh yoki filtr hech narsa topmadi.</p>
+          <a href="data-input.html" class="btn btn-primary mt-16">Birinchi tahlilni boshlash</a>
+        </div>
+      </td></tr>`;
+      renderPagination(0);
+      return;
+    }
+
+    const esc = typeof escapeHtml === 'function' ? escapeHtml : (s) => String(s ?? '');
+    tbody.innerHTML = page.map((r, i) => {
+      const rawLvl   = (r.riskLevel || 'low').toLowerCase();
+      const lvlMap   = { low: 'PAST', medium: "O'RTACHA", high: 'YUQORI', critical: 'KRITIK' };
+      const lvl      = lvlMap[rawLvl] || rawLvl.toUpperCase();
+      const bc       = (rawLvl === 'high' || rawLvl === 'critical') ? 'badge-high' : (rawLvl === 'medium' ? 'badge-medium' : 'badge-low');
+      const date     = formatAppDate(r.createdAt);
+      const typeLabel= r.analysisType === 'full' ? "To'liq tahlil" : r.analysisType === 'seasonal' ? 'Mavsumiy' : r.analysisType || '—';
+      const syms     = (r.userData?.currentSymptoms || []).slice(0,2).join(', ') || '—';
+
+      // Rules level (with legacy triage fallback)
+      let rawRule = {};
+      try {
+        rawRule = typeof r.triageResult === 'string' ? JSON.parse(r.triageResult) : (r.triageResult || r.triage || {});
+      } catch { rawRule = {}; }
+      const ruleLvl = (rawRule?.level || rawRule?.priority || '—').toUpperCase();
+      const rbc = (ruleLvl === 'HIGH' || ruleLvl === 'CRITICAL') ? 'badge-danger' : (ruleLvl === 'MEDIUM' ? 'badge-warning' : (ruleLvl === 'LOW' ? 'badge-success' : 'badge-neutral'));
+
+      return `<tr>
+        <td data-label="#" style="color:var(--text-muted);font-size:13px;">${start + i + 1}</td>
+        <td data-label="Sana">${esc(date)}</td>
+        <td data-label="Tur">${esc(typeLabel)}</td>
+        <td data-label="Kasallik" style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(syms)}">${esc(syms)}</td>
+        <td data-label="Xavf"><span class="badge ${bc}">${esc(lvl)}</span></td>
+        <td data-label="Qoida darajasi"><span class="badge ${rbc}">${esc(ruleLvl)}</span></td>
+        <td data-label="Ball"><strong>${esc(r.overallRiskScore ?? '—')}</strong>${r.overallRiskScore != null ? '<span style="color:var(--text-muted);font-size:12px">/100</span>' : ''}</td>
+        <td data-label="Amallar">
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="btn btn-sm btn-outline" onclick="viewResult(${Number(r.id)})">📊 Ko'rish</button>
+            <button class="btn btn-sm btn-ghost" onclick="deleteResult(${Number(r.id)}, this)" style="color:var(--danger)">🗑️</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+
+    renderPagination(total);
+  };
+
+  /* ── Pagination ── */
+  const renderPagination = (total) => {
+    const totalPages = Math.ceil(total / PAGE_SIZE);
+    const pag = document.getElementById('pagination');
+    if (totalPages <= 1) { pag.innerHTML = ''; return; }
+    let html = `<button onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹</button>`;
+    for (let i = 1; i <= totalPages; i++) {
+      html += `<button onclick="goPage(${i})" class="${i===currentPage?'active':''}">${i}</button>`;
+    }
+    html += `<button onclick="goPage(${currentPage+1})" ${currentPage===totalPages?'disabled':''}>›</button>`;
+    pag.innerHTML = html;
+  };
+
+  const goPage = (n) => {
+    const total = Math.ceil(allHistory.length / PAGE_SIZE);
+    currentPage = Math.min(Math.max(1, n), total || 1);
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  /* ── Filters ── */
+  ['filter-risk','filter-type','search-input'].forEach(id =>
+    document.getElementById(id)?.addEventListener('input', () => { currentPage=1; render(); })
+  );
+  document.getElementById('clear-filters')?.addEventListener('click', () => {
+    document.getElementById('filter-risk').value  = '';
+    document.getElementById('filter-type').value  = '';
+    document.getElementById('search-input').value = '';
+    currentPage = 1; render();
+  });
+
+  /* ── View result ── */
+  async function viewResult(id) {
+    try {
+      const res = await api.history.get(id);
+      if (!res) { api.showToast("Server bilan aloqa yo'q yoki sessiya muddati tugagan", 'error'); return; }
+      if (!res.data?.record) { api.showToast('Natija yuklanmadi: ' + (res.message || 'Noma\'lum xato'), 'error'); return; }
+      const rec = res.data.record;
+      const resultData = {
+        seasonal:         rec.seasonalResult,
+        progression:      rec.progressionResult,
+        rules:            rec.triageResult,
+        triage:           rec.triageResult,
+        resultData:       rec.resultData,
+        components:       rec.components || rec.resultData?.components,
+        overallRiskScore: rec.overallRiskScore,
+        riskLevel:        rec.riskLevel,
+        summary:          rec.summary,
+        createdAt:        rec.createdAt,
+      };
+      sessionStorage.setItem('aiResult', JSON.stringify(resultData));
+      sessionStorage.setItem('ai_result', JSON.stringify(resultData));
+      window.location.href = CONFIG.PAGES.RESULTS;
+    } catch(err) {
+      api.showToast('Xatolik: ' + err.message, 'error');
+    }
+  }
+  window.viewResult = viewResult;
+
+  /* ── Delete ── */
+  async function deleteResult(id, btn) {
+    if (!confirm("Bu tahlilni o'chirishni xohlaysizmi?")) return;
+    const res = await api.history.delete(id);
+    if (res?.success) {
+      allHistory = allHistory.filter(r => r.id !== id);
+      api.showToast("Natija o'chirildi", 'success');
+      render();
+    } else {
+      api.showToast("O'chirishda xatolik yuz berdi", 'error');
+    }
+  }
+  window.deleteResult = deleteResult;
+
+  /* ── Modal ── */
+  const closeModal = () => document.getElementById('detail-modal-overlay')?.classList.remove('open');
+  document.getElementById('modal-close')?.addEventListener('click', closeModal);
+  document.getElementById('modal-close2')?.addEventListener('click', closeModal);
+  document.getElementById('detail-modal-overlay')?.addEventListener('click', (e) => {
+    if (e.target === document.getElementById('detail-modal-overlay')) closeModal();
+  });
+
+  /* ── Export CSV ── */
+  document.getElementById('export-btn')?.addEventListener('click', async () => {
+    try {
+      const token = await auth.getValidToken();
+      const url = `${CONFIG.BASE_URL}${CONFIG.ENDPOINTS.HISTORY}/export?format=csv&token=${token}`;
+      window.location.href = url;
+      api.showToast('CSV fayl tayyorlanmoqda...', 'success');
+    } catch (err) {
+      api.showToast('Eksportda xatolik: ' + err.message, 'error');
+    }
+  });
+</script>
+</body>
+</html>

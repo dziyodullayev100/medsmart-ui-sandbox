@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ma'lumot Kiriting — MedSmart AI Engine</title>
+  <link rel="stylesheet" href="css/main.css?v=2"/>
+  <link rel="stylesheet" href="css/forms.css?v=2"/>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* Premium Page Specific Styles */
+    .disease-chips, .symptom-chips { 
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; min-height: 38px; 
+    }
+    .tag-wrap-pos { position: relative; }
+    
+    .emergency-warn {
+      display: none; padding: 18px 22px; border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #fef2f2, #fee2e2); border: 2px solid var(--danger);
+      animation: pulse-border 1.5s infinite; margin-top: 16px;
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.15);
+    }
+    .emergency-warn.show { display: block; animation: slideDown 0.3s ease-out; }
+
+    @keyframes pulse-border {
+      0%, 100% { border-color: rgba(239, 68, 68, 1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+      50% { border-color: rgba(239, 68, 68, 0.5); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .vitals-section-title {
+      font-size: 15px; font-weight: 700; color: var(--text-dark);
+      text-transform: uppercase; letter-spacing: 0.5px;
+      margin: 32px 0 16px; display: flex; align-items: center; gap: 8px;
+      padding-bottom: 8px; border-bottom: 2px solid var(--border);
+    }
+    
+    .optional-tag {
+      font-size: 11px; background: var(--bg-soft); color: var(--text-muted);
+      border-radius: 6px; padding: 3px 8px; font-weight: 500;
+      text-transform: none; border: 1px solid var(--border);
+    }
+
+    .card-body { padding: 40px; }
+    
+    /* Severity Buttons Premium */
+    .sev-btn {
+      padding: 16px; text-align: center; cursor: pointer; 
+      border: 2px solid var(--border); border-radius: var(--radius-md);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      background: var(--white);
+    }
+    .sev-btn:hover { border-color: #94a3b8; transform: translateY(-3px); box-shadow: var(--shadow-sm); }
+    .sev-btn div:first-child { font-size: 28px; margin-bottom: 8px; transition: transform 0.2s; }
+    .sev-btn:hover div:first-child { transform: scale(1.1); }
+    .sev-btn.active {
+      border-color: var(--primary); background: #eff6ff; 
+      box-shadow: 0 4px 12px rgba(37,99,235,0.15);
+    }
+    
+    .radio-card-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+
+    /* Vitals Grid Premium */
+    .vitals-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px;
+    }
+    .vitals-input-wrap {
+      display: flex; align-items: center; background: var(--white);
+      border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+      transition: var(--transition); overflow: hidden;
+    }
+    .vitals-input-wrap:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+    .vitals-input-wrap input { border: none; box-shadow: none; border-radius: 0; padding-right: 8px; }
+    .vitals-input-wrap input:focus { box-shadow: none; }
+    .vitals-unit {
+      padding: 0 14px; color: var(--text-muted); font-size: 13px; font-weight: 600;
+      background: var(--bg-soft); border-left: 1px solid var(--border); height: 100%;
+      display: flex; align-items: center;
+    }
+    
+    .bmi-display {
+      height: 44px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px; background: var(--bg-soft); border-radius: var(--radius-sm);
+      border: 1.5px dashed var(--border); font-weight: 600;
+    }
+    .bmi-value { font-size: 18px; font-weight: 800; }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-badge">🏥</div>
+      <div>
+        <div style="color:#fff; font-weight:800; font-size:18px; letter-spacing: -0.5px;">
+          MedSmart<span style="color:var(--primary);"> AI</span>
+        </div>
+        <div style="color:rgba(255,255,255,0.4); font-size:11px; font-weight:500;">Intelligence Engine</div>
+      </div>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="avatar js-user-avatar">M</div>
+      <div style="min-width:0; flex:1;">
+        <div style="font-size:13px; font-weight:700; color:#fff;" class="js-user-name truncate">Malika Yusupova</div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <div class="user-status"></div>
+          <span style="font-size:11px; color:rgba(255,255,255,0.45);" class="js-user-role">Bemor</span>
+        </div>
+      </div>
+      <i data-lucide="chevron-right" style="width:14px; color:rgba(255,255,255,0.2);"></i>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">ASOSIY</div>
+      <a href="dashboard.html"><i data-lucide="layout-dashboard"></i> Bosh sahifa</a>
+      <a href="data-input.html" class="active"><i data-lucide="file-text"></i> Ma'lumot kiriting</a>
+      <a href="file-upload.html"><i data-lucide="folder-up"></i> Fayl yuklash</a>
+
+      <div class="sidebar-section-label">TAHLIL</div>
+      <a href="ai-results.html"><i data-lucide="brain-circuit"></i> AI Tahlil</a>
+      <a href="history.html"><i data-lucide="history"></i> Tarix</a>
+
+      <div class="sidebar-section-label">BOSHQALAR</div>
+      <a href="settings.html"><i data-lucide="settings"></i> Sozlamalar</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="login.html" class="js-logout"><i data-lucide="log-out"></i> Chiqish</a>
+    </div>
+  </aside>
+  <button class="sidebar-toggle" id="sidebar-toggle">☰</button>
+
+  <main class="main-content">
+    <div class="page-header">
+      <h2>📝 Ma'lumot Kiriting</h2>
+      <p class="text-muted text-sm">3 ta qadam bilan to'liq AI tahlilni boshlang</p>
+    </div>
+
+    <!-- STEP INDICATOR -->
+    <div class="step-indicator" id="step-indicator">
+      <div class="step-item">
+        <div class="step-circle active" id="sc1">1</div>
+        <span class="step-label active" id="sl1">Shaxsiy</span>
+      </div>
+      <div class="step-line" id="line1"></div>
+      <div class="step-item">
+        <div class="step-circle" id="sc2">2</div>
+        <span class="step-label" id="sl2">Tibbiy</span>
+      </div>
+      <div class="step-line" id="line2"></div>
+      <div class="step-item">
+        <div class="step-circle" id="sc3">3</div>
+        <span class="step-label" id="sl3">Simptomlar</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+
+        <!-- ═══ STEP 1: Shaxsiy ═══ -->
+        <div class="step-panel active" id="step1">
+          <h3 style="margin-bottom:24px; color: var(--text-dark);">1-qadam: Shaxsiy Ma'lumotlar</h3>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="age">Yosh <span class="req">*</span></label>
+              <input type="number" id="age" class="form-input" placeholder="Masalan: 45" min="1" max="120"/>
+              <span class="field-error" id="age-error"></span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Jins <span class="req">*</span></label>
+              <div class="radio-group" style="padding-top: 10px;">
+                <div class="radio-item">
+                  <input type="radio" name="gender" id="g-male" value="Erkak"/>
+                  <label for="g-male">👨 Erkak</label>
+                </div>
+                <div class="radio-item">
+                  <input type="radio" name="gender" id="g-female" value="Ayol"/>
+                  <label for="g-female">👩 Ayol</label>
+                </div>
+              </div>
+              <span class="field-error" id="gender-error"></span>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="month">Oy <span class="req">*</span></label>
+              <select id="month" class="form-select">
+                <option value="">— Tanlang —</option>
+                <option value="1">Yanvar</option><option value="2">Fevral</option>
+                <option value="3">Mart</option><option value="4">Aprel</option>
+                <option value="5">May</option><option value="6">Iyun</option>
+                <option value="7">Iyul</option><option value="8">Avgust</option>
+                <option value="9">Sentyabr</option><option value="10">Oktyabr</option>
+                <option value="11">Noyabr</option><option value="12">Dekabr</option>
+              </select>
+              <span class="field-error" id="month-error"></span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="season">Fasl <span class="req">*</span></label>
+              <div class="flex gap-8 items-center">
+                <select id="season" class="form-select" style="flex:1">
+                  <option value="">— Tanlang —</option>
+                  <option value="Winter">❄️ Qish</option>
+                  <option value="Spring">🌸 Bahor</option>
+                  <option value="Summer">☀️ Yoz</option>
+                  <option value="Autumn">🍂 Kuz</option>
+                </select>
+                <button type="button" id="auto-season" class="btn btn-ghost btn-sm" style="height: 44px;">📍 Hozir</button>
+              </div>
+              <span class="field-error" id="season-error"></span>
+            </div>
+          </div>
+
+          <div class="step-nav">
+            <div></div>
+            <button class="btn btn-primary" id="next1" style="min-width: 160px;">Keyingi qadam →</button>
+          </div>
+        </div>
+
+        <!-- ═══ STEP 2: Tibbiy ═══ -->
+        <div class="step-panel" id="step2">
+          <h3 style="margin-bottom:24px; color: var(--text-dark);">2-qadam: Tibbiy Ma'lumotlar</h3>
+
+          <!-- Previous diseases tag search -->
+          <div class="form-group">
+            <label class="form-label">Oldingi Kasalliklar <span class="optional-tag">Ixtiyoriy</span></label>
+            <div class="tag-wrap-pos">
+              <div class="tag-input-wrap" id="disease-tag-wrap" style="padding: 4px 12px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); min-height: 46px;">
+                <div class="disease-chips" id="disease-chips" style="margin-top: 0;"></div>
+                <input type="text" id="disease-search" placeholder="Qidirish: Diabet, Gipertenziya..." autocomplete="off" style="border: none; outline: none; width: 100%; margin-top: 8px; padding-bottom: 8px; background: transparent;"/>
+              </div>
+              <div class="tag-dropdown hidden" id="disease-dropdown"></div>
+            </div>
+          </div>
+
+          <!-- Chronic conditions -->
+          <div class="form-group">
+            <label class="form-label">Surunkali Kasalliklar <span class="optional-tag">Ixtiyoriy</span></label>
+            <div class="grid-3" style="gap:16px; margin-top:12px;">
+              <label class="form-check card" style="padding: 12px; margin: 0; box-shadow: none;"><input type="checkbox" name="chronic" value="Diabetes"/> <span style="font-weight: 500;">🩸 Diabet</span></label>
+              <label class="form-check card" style="padding: 12px; margin: 0; box-shadow: none;"><input type="checkbox" name="chronic" value="Hypertension"/> <span style="font-weight: 500;">❤️ Gipertenziya</span></label>
+              <label class="form-check card" style="padding: 12px; margin: 0; box-shadow: none;"><input type="checkbox" name="chronic" value="Bronchial Asthma"/> <span style="font-weight: 500;">🫁 Astma</span></label>
+              <label class="form-check card" style="padding: 12px; margin: 0; box-shadow: none;"><input type="checkbox" name="chronic" value="Heart Disease"/> <span style="font-weight: 500;">💔 Yurak kasalligi</span></label>
+              <label class="form-check card" style="padding: 12px; margin: 0; box-shadow: none;"><input type="checkbox" name="chronic" value="Thyroid Disorder"/> <span style="font-weight: 500;">🧬 Qalqonsimon bez</span></label>
+              <label class="form-check card" style="padding: 12px; margin: 0; box-shadow: none;"><input type="checkbox" name="chronic" value="Obesity"/> <span style="font-weight: 500;">⚖️ Semizlik</span></label>
+            </div>
+          </div>
+
+          <!-- Oldingi kasalliklar tarixi (5B — Shaxsiy takrorlanish epizodlari) -->
+          <div class="form-group" id="episodes-section" style="margin-top:24px; padding:16px; background:var(--bg-soft); border:1.5px solid var(--border); border-radius:var(--radius-md);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <label class="form-label" style="margin:0;">🗓️ Oldingi kasalliklar tarixi <span class="optional-tag">Shaxsiy takrorlanish</span></label>
+              <span style="font-size:12px; color:var(--text-muted);">Qaysi oy va yilda kuzatilganini kiriting</span>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:10px; align-items:end;">
+              <div style="min-width:0;">
+                <label class="form-label" for="ep-disease" style="font-size:12px; margin-bottom:4px;">Kasallik</label>
+                <select id="ep-disease" class="form-select">
+                  <option value="">— Tanlang —</option>
+                  <option value="Allergy">Allergiya</option>
+                  <option value="Asthma">Bronxial astma</option>
+                  <option value="Bronchitis">Bronxit</option>
+                  <option value="Diabetes">Qandli diabet</option>
+                  <option value="Gastritis">Gastrit</option>
+                  <option value="Heart Disease">Yurak kasalligi</option>
+                  <option value="Hypertension">Gipertoniya</option>
+                  <option value="Influenza">Gripp</option>
+                  <option value="Obesity">Semizlik</option>
+                  <option value="Pneumonia">Pnevmoniya</option>
+                  <option value="Stroke">Insult</option>
+                </select>
+              </div>
+              <div style="min-width:0;">
+                <label class="form-label" for="ep-month" style="font-size:12px; margin-bottom:4px;">Oy</label>
+                <select id="ep-month" class="form-select">
+                  <option value="1">Yanvar (1)</option>
+                  <option value="2">Fevral (2)</option>
+                  <option value="3">Mart (3)</option>
+                  <option value="4">Aprel (4)</option>
+                  <option value="5">May (5)</option>
+                  <option value="6">Iyun (6)</option>
+                  <option value="7">Iyul (7)</option>
+                  <option value="8">Avgust (8)</option>
+                  <option value="9">Sentyabr (9)</option>
+                  <option value="10">Oktyabr (10)</option>
+                  <option value="11">Noyabr (11)</option>
+                  <option value="12">Dekabr (12)</option>
+                </select>
+              </div>
+              <div style="min-width:0;">
+                <label class="form-label" for="ep-year" style="font-size:12px; margin-bottom:4px;">Yil</label>
+                <input type="number" id="ep-year" class="form-input" min="2000" max="2030" step="1" placeholder="2024"/>
+              </div>
+              <div style="min-width:0;">
+                <button type="button" id="btn-add-episode" class="btn btn-outline" style="width:100%; height:44px; font-weight:600;">+ Qo'shish</button>
+              </div>
+            </div>
+            <span class="field-error" id="episode-error" role="alert" style="display:block; margin-top:6px;"></span>
+            <div id="episodes-list" aria-live="polite" style="margin-top:12px; display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+
+          <!-- Vitals -->
+          <div class="vitals-section-title">
+            ❤️ Hayotiy Ko'rsatkichlar <span class="optional-tag">Ixtiyoriy</span>
+          </div>
+          <div class="vitals-grid">
+            <div class="form-group" style="margin: 0;">
+              <label class="form-label">Qon B. (Sistolik)</label>
+              <div class="vitals-input-wrap">
+                <input type="number" id="bp-sys" class="form-input" placeholder="120" min="60" max="250"/>
+                <span class="vitals-unit">mmHg</span>
+              </div>
+            </div>
+            <div class="form-group" style="margin: 0;">
+              <label class="form-label">Qon B. (Diastolik)</label>
+              <div class="vitals-input-wrap">
+                <input type="number" id="bp-dia" class="form-input" placeholder="80" min="40" max="150"/>
+                <span class="vitals-unit">mmHg</span>
+              </div>
+            </div>
+            <div class="form-group" style="margin: 0;">
+              <label class="form-label">Yurak urishi</label>
+              <div class="vitals-input-wrap">
+                <input type="number" id="heart-rate" class="form-input" placeholder="72" min="30" max="250"/>
+                <span class="vitals-unit">bpm</span>
+              </div>
+            </div>
+            <div class="form-group" style="margin: 0;">
+              <label class="form-label">Harorat</label>
+              <div class="vitals-input-wrap">
+                <input type="number" id="temp" class="form-input" placeholder="36.6" step="0.1" min="34" max="43"/>
+                <span class="vitals-unit">°C</span>
+              </div>
+            </div>
+            <div class="form-group" style="margin: 0;">
+              <label class="form-label">Kislorod to'yinganligi</label>
+              <div class="vitals-input-wrap">
+                <input type="number" id="oxygen" class="form-input" placeholder="98" min="50" max="100"/>
+                <span class="vitals-unit">%</span>
+              </div>
+            </div>
+            <div class="form-group" style="margin: 0;">
+              <label class="form-label">Bo'y</label>
+              <div class="vitals-input-wrap">
+                <input type="number" id="height" class="form-input" placeholder="170" min="50" max="250"/>
+                <span class="vitals-unit">sm</span>
+              </div>
+            </div>
+            <div class="form-group" style="margin: 0;">
+              <label class="form-label">Vazn</label>
+              <div class="vitals-input-wrap">
+                <input type="number" id="weight" class="form-input" placeholder="70" min="1" max="300"/>
+                <span class="vitals-unit">kg</span>
+              </div>
+            </div>
+            <div class="form-group" style="margin: 0;">
+              <label class="form-label">Tana Massasi (BMI)</label>
+              <div class="bmi-display" id="bmi-display">
+                <span style="color: var(--text-muted); font-size: 13px;">Natija:</span>
+                <span class="bmi-value" id="bmi-value">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-nav">
+            <button class="btn btn-ghost" id="back1">← Orqaga</button>
+            <button class="btn btn-primary" id="next2" style="min-width: 160px;">Keyingi qadam →</button>
+          </div>
+        </div>
+
+        <!-- ═══ STEP 3: Simptomlar ═══ -->
+        <div class="step-panel" id="step3">
+          <h3 style="margin-bottom:24px; color: var(--text-dark);">3-qadam: Simptomlar va Holat</h3>
+
+          <!-- Symptom tag search -->
+          <div class="form-group">
+            <label class="form-label">Hozirgi Simptomlar <span class="req">*</span></label>
+            <div class="tag-wrap-pos">
+              <div class="tag-input-wrap" id="symptom-tag-wrap" style="padding: 4px 12px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); min-height: 46px;">
+                <div class="symptom-chips" id="symptom-chips" style="margin-top: 0;"></div>
+                <input type="text" id="symptom-search" placeholder="Qidirish: Bosh og'riq, Isitma..." autocomplete="off" style="border: none; outline: none; width: 100%; margin-top: 8px; padding-bottom: 8px; background: transparent;"/>
+              </div>
+              <div class="tag-dropdown hidden" id="symptom-dropdown"></div>
+            </div>
+            <span class="field-error" id="symptoms-error"></span>
+
+            <!-- Emergency warning -->
+            <div class="emergency-warn" id="emergency-warn">
+              <div style="font-size: 16px; margin-bottom: 8px;">🚨 <strong>DIQQAT! Jiddiy simptomlar aniqlandi!</strong></div>
+              <div style="font-size: 14px; margin-bottom: 16px; color: #7f1d1d;">
+                Bu simptomlar hayot uchun xavfli bo'lishi mumkin. Darhol shifokorga murojaat qiling yoki tez yordam chaqiring!
+              </div>
+              <a href="tel:103" class="btn btn-danger btn-sm" style="display: inline-flex; align-items: center; gap: 8px;">
+                <span style="font-size: 18px;">📞</span> 103 — Tez Yordam
+              </a>
+            </div>
+          </div>
+
+          <!-- Duration -->
+          <div class="form-group">
+            <label class="form-label">Simptomlar davomiyligi <span class="req">*</span></label>
+            <div class="radio-group" style="padding-top: 8px;">
+              <div class="radio-item"><input type="radio" name="duration" id="d1" value="1" checked/><label for="d1">📅 1 kun</label></div>
+              <div class="radio-item"><input type="radio" name="duration" id="d2" value="3"/><label for="d2">📅 1–3 kun</label></div>
+              <div class="radio-item"><input type="radio" name="duration" id="d3" value="7"/><label for="d3">📅 1 hafta</label></div>
+              <div class="radio-item"><input type="radio" name="duration" id="d4" value="30"/><label for="d4">📅 1 oydan ko'p</label></div>
+            </div>
+          </div>
+
+          <!-- Severity -->
+          <div class="form-group">
+            <label class="form-label">Og'irlik Darajasi <span class="req">*</span></label>
+            <div class="radio-card-group" style="margin-top: 12px;" id="severity-group">
+              <label>
+                <input type="radio" name="severity" value="mild" style="display:none" class="severity-radio"/>
+                <div class="sev-btn">
+                  <div>😐</div><div style="font-size:14px;font-weight:600;">Yengil</div>
+                </div>
+              </label>
+              <label>
+                <input type="radio" name="severity" value="moderate" style="display:none" class="severity-radio"/>
+                <div class="sev-btn">
+                  <div>😟</div><div style="font-size:14px;font-weight:600;">O'rtacha</div>
+                </div>
+              </label>
+              <label>
+                <input type="radio" name="severity" value="severe" style="display:none" class="severity-radio"/>
+                <div class="sev-btn">
+                  <div>😰</div><div style="font-size:14px;font-weight:600;">Og'ir</div>
+                </div>
+              </label>
+              <label>
+                <input type="radio" name="severity" value="critical" style="display:none" class="severity-radio"/>
+                <div class="sev-btn">
+                  <div>😱</div><div style="font-size:14px;font-weight:600;">Juda og'ir</div>
+                </div>
+              </label>
+            </div>
+            <span class="field-error" id="severity-error"></span>
+          </div>
+
+          <!-- Additional notes -->
+          <div class="form-group" style="margin-top: 24px;">
+            <label class="form-label" for="notes">Qo'shimcha izoh <span class="optional-tag">Ixtiyoriy</span></label>
+            <textarea id="notes" class="form-textarea" placeholder="Shifokorga aytmoqchi bo'lgan qo'shimcha ma'lumotlar... (masalan: Dorilarga allergiyam bor)"></textarea>
+          </div>
+
+          <!-- Submit error -->
+          <div id="submit-error" class="alert alert-error hidden mb-16"></div>
+
+          <div class="step-nav" style="border-top: none; padding-top: 10px;">
+            <button class="btn btn-ghost" id="back2">← Orqaga</button>
+            <button class="btn btn-secondary btn-xl" id="analyze-btn" style="min-width:240px; box-shadow: 0 8px 20px rgba(37,99,235,0.3);">
+              ✨ AI Tahlilni Boshlash
+            </button>
+          </div>
+        </div>
+
+      </div><!-- /card-body -->
+    </div><!-- /card -->
+
+    <!-- AI Progress Overlay -->
+    <div id="ai-progress-overlay" class="hidden" style="position:fixed;inset:0;background:rgba(15, 23, 42, 0.85);backdrop-filter:blur(8px);z-index:9999;display:flex;align-items:center;justify-content:center;">
+      <div class="card" style="max-width:440px;width:100%;padding:48px 40px;text-align:center;box-shadow:0 25px 50px -12px rgba(0,0,0,0.5);">
+        <div style="font-size:56px;margin-bottom:24px;animation:spin 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;">⚙️</div>
+        <h3 id="progress-title" style="font-size: 22px; color: var(--text-dark);">AI tahlil qilinmoqda...</h3>
+        <p class="text-muted mt-8 mb-24" id="progress-msg" style="font-size: 15px;">2 ta AI modul parallel ishlayapti</p>
+        
+        <div style="background:var(--bg-soft); height: 8px; border-radius: 99px; overflow: hidden; position: relative;">
+          <div id="progress-bar" style="position:absolute; top:0; left:0; height:100%; width:0%; background:linear-gradient(90deg, var(--primary), var(--accent)); transition:width 0.4s ease; border-radius: 99px;"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 12px;">
+          <span style="font-size: 12px; font-weight: 600; color: var(--text-muted);">Jarayon</span>
+          <span id="progress-pct" style="font-size: 13px; font-weight: 800; color: var(--primary);">0%</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/validation.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/api.js"></script>
+<script>
+  Auth.init({ requireLogin: true });
+  lucide.createIcons();
+  lucide.createIcons();
+  // Sidebar toggle
+  const sidebarToggle = document.getElementById('sidebar-toggle')
+  const sidebar       = document.querySelector('.sidebar')
+  const mainContent   = document.querySelector('.main-content')
+
+  // Create overlay if not exists
+  let overlay = document.querySelector('.sidebar-overlay')
+  if (!overlay) {
+    overlay = document.createElement('div')
+    overlay.className = 'sidebar-overlay'
+    document.body.appendChild(overlay)
+  }
+
+  function openSidebar() {
+    sidebar?.classList.add('open')
+    overlay.classList.add('show')
+    document.body.style.overflow = 'hidden'
+  }
+
+  function closeSidebar() {
+    sidebar?.classList.remove('open')
+    overlay.classList.remove('show')
+    document.body.style.overflow = ''
+  }
+
+  sidebarToggle?.addEventListener('click', () => {
+    if (sidebar?.classList.contains('open')) {
+      closeSidebar()
+    } else {
+      openSidebar()
+    }
+  })
+
+  // Close on overlay click
+  overlay.addEventListener('click', closeSidebar)
+
+  // Close on nav link click (mobile)
+  document.querySelectorAll('.sidebar-nav a, .sidebar-footer a').forEach(link => {
+    link.addEventListener('click', () => {
+      if (window.innerWidth < 768) closeSidebar()
+    })
+  })
+
+  // Close on ESC
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeSidebar()
+  })
+
+  // On resize: auto-close sidebar
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 768) closeSidebar()
+  })
+
+  /* ── State ── */
+  let currentStep = 1;
+  const selectedDiseases = [];
+  const selectedSymptoms = [];
+  let selectedSeverity   = '';
+
+  /* ── Step navigation ── */
+  const goStep = (n) => {
+    document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('step' + n)?.classList.add('active');
+    currentStep = n;
+    
+    // Update indicator visuals
+    [1,2,3].forEach(i => {
+      const sc = document.getElementById('sc' + i);
+      const sl = document.getElementById('sl' + i);
+      if (i < n) { 
+        sc.className = 'step-circle completed'; 
+        sc.innerHTML = '✓';
+        sl.className = 'step-label completed'; 
+      } else if (i === n) { 
+        sc.className = 'step-circle active'; 
+        sc.innerHTML = i;
+        sl.className = 'step-label active'; 
+      } else { 
+        sc.className = 'step-circle'; 
+        sc.innerHTML = i;
+        sl.className = 'step-label'; 
+      }
+    });
+    [1,2].forEach(i => {
+      document.getElementById('line' + i)?.classList.toggle('completed', i < n);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  /* Step 1 Validation */
+  document.getElementById('next1')?.addEventListener('click', () => {
+    const age  = document.getElementById('age').value;
+    const mon  = document.getElementById('month').value;
+    const sea  = document.getElementById('season').value;
+    const gend = document.querySelector('input[name="gender"]:checked');
+    
+    const v1 = Validation.validateAge(age, 'age');
+    const v2 = Validation.validateSelect(mon,  'month',  'Oy');
+    const v3 = Validation.validateSelect(sea,  'season', 'Fasl');
+    
+    let v4 = true;
+    if (!gend) {
+      Validation.showError('gender-error', 'Jinsni tanlang');
+      v4 = false;
+    } else {
+      Validation.clearError('gender-error');
+    }
+
+    if (!v1 || !v2 || !v3 || !v4) return;
+    goStep(2);
+  });
+
+  document.getElementById('back1')?.addEventListener('click', () => goStep(1));
+  document.getElementById('next2')?.addEventListener('click', () => goStep(3));
+  document.getElementById('back2')?.addEventListener('click', () => goStep(2));
+
+  /* ── Auto season ── */
+  document.getElementById('auto-season')?.addEventListener('click', () => {
+    const mon = new Date().getMonth() + 1;
+    document.getElementById('month').value  = mon;
+    document.getElementById('season').value = CONFIG.monthToSeason(mon);
+    Validation.clearError('month-error');
+    Validation.clearError('season-error');
+  });
+
+  /* ── BMI auto-calc ── */
+  const calcBMI = () => {
+    const w = parseFloat(document.getElementById('weight').value);
+    const h = parseFloat(document.getElementById('height').value);
+    const el = document.getElementById('bmi-value');
+    if (w > 0 && h > 0) {
+      const bmi = (w / ((h/100)**2)).toFixed(1);
+      el.textContent = bmi;
+      el.style.color = bmi < 18.5 ? 'var(--primary)' : bmi < 25 ? 'var(--secondary)' : bmi < 30 ? 'var(--warning)' : 'var(--danger)';
+    } else {
+      el.textContent = '—';
+      el.style.color = 'var(--text-dark)';
+    }
+  };
+  document.getElementById('weight')?.addEventListener('input', calcBMI);
+  document.getElementById('height')?.addEventListener('input', calcBMI);
+
+  /* ── Tag/Search Systems ── */
+  const _escInput = typeof escapeHtml === 'function' ? escapeHtml : (s) => String(s ?? '');
+  const buildTag = (text, onRemove, emergency = false) => {
+    const span = document.createElement('span');
+    span.className = 'badge-tag' + (emergency ? ' badge-tag-danger' : '');
+    if (emergency) span.style.cssText = 'background: #fef2f2; color: #991b1b; border-color: #fecaca; font-weight: 600;';
+    span.appendChild(document.createTextNode(text));
+    const rem = document.createElement('span');
+    rem.className = 'remove-tag';
+    rem.style.cssText = 'margin-left: 6px; cursor: pointer; opacity: 0.7;';
+    rem.textContent = '✕';
+    rem.addEventListener('click', () => { onRemove(); span.remove(); });
+    span.appendChild(rem);
+    return span;
+  };
+
+  const initSearch = (searchId, dropdownId, chipsId, dataList, selectedArr, isSymptom = false) => {
+    const searchEl   = document.getElementById(searchId);
+    const dropdownEl = document.getElementById(dropdownId);
+    const chipsEl    = document.getElementById(chipsId);
+
+    const refresh = (query) => {
+      const q = query.toLowerCase();
+      const filtered = dataList.filter(item =>
+        (item.uz.toLowerCase().includes(q) || item.en.toLowerCase().includes(q)) &&
+        !selectedArr.find(s => s.en === item.en)
+      ).slice(0, 8);
+
+      if (!filtered.length || !q) { dropdownEl.classList.add('hidden'); return; }
+      dropdownEl.innerHTML = filtered.map(item =>
+        `<div class="tag-dropdown-item" data-en="${_escInput(item.en)}" data-uz="${_escInput(item.uz)}" data-emergency="${Boolean(item.emergency)}" style="padding: 10px 14px; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-weight: 500;">${_escInput(item.uz)} <span style="color:var(--text-muted); font-size: 12px; margin-left: 6px;">(${_escInput(item.en)})</span></span>
+          ${item.emergency ? '<span class="badge badge-danger badge-sm" style="font-size: 10px;">🚨 Jiddiy</span>' : ''}
+        </div>`
+      ).join('');
+      dropdownEl.classList.remove('hidden');
+    };
+
+    searchEl?.addEventListener('focus', e => refresh(e.target.value));
+    searchEl?.addEventListener('input', e => refresh(e.target.value));
+
+    dropdownEl?.addEventListener('click', (e) => {
+      const item = e.target.closest('.tag-dropdown-item');
+      if (!item) return;
+      const en = item.dataset.en, uz = item.dataset.uz, emerg = item.dataset.emergency === 'true';
+      selectedArr.push({ en, uz, emergency: emerg });
+      const chip = buildTag(uz, () => {
+        const idx = selectedArr.findIndex(s => s.en === en);
+        if (idx > -1) selectedArr.splice(idx, 1);
+        if (isSymptom) checkEmergency();
+      }, emerg);
+      chipsEl.appendChild(chip);
+      searchEl.value = '';
+      dropdownEl.classList.add('hidden');
+      if (isSymptom) {
+        checkEmergency();
+        Validation.clearError('symptoms-error');
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!searchEl?.contains(e.target) && !dropdownEl?.contains(e.target)) {
+        dropdownEl?.classList.add('hidden');
+      }
+    });
+  };
+
+  const checkEmergency = () => {
+    const hasEmerg = selectedSymptoms.some(s => s.emergency);
+    document.getElementById('emergency-warn').classList.toggle('show', hasEmerg);
+  };
+
+  initSearch('disease-search', 'disease-dropdown', 'disease-chips', CONFIG.DISEASES, selectedDiseases);
+  initSearch('symptom-search', 'symptom-dropdown', 'symptom-chips', CONFIG.SYMPTOMS, selectedSymptoms, true);
+
+  /* ── 5B: Oldingi kasalliklar tarixi (Epizodlar UI) ── */
+  const EPISODE_DISEASE_UZ = {
+    'Allergy': 'Allergiya',
+    'Asthma': 'Bronxial astma',
+    'Bronchitis': 'Bronxit',
+    'Diabetes': 'Qandli diabet',
+    'Gastritis': 'Gastrit',
+    'Heart Disease': 'Yurak kasalligi',
+    'Hypertension': 'Gipertoniya',
+    'Influenza': 'Gripp',
+    'Obesity': 'Semizlik',
+    'Pneumonia': 'Pnevmoniya',
+    'Stroke': 'Insult',
+  };
+  const MONTH_NAMES_UZ = ['', 'Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentyabr', 'Oktyabr', 'Noyabr', 'Dekabr'];
+
+  const epYearEl = document.getElementById('ep-year');
+  if (epYearEl) {
+    const curYr = new Date().getFullYear();
+    epYearEl.max = String(curYr);
+    if (!epYearEl.value) epYearEl.value = String(curYr - 1);
+  }
+
+  let patientEpisodesCache = [];
+  let episodeBusy = false;
+
+  const setEpisodeError = (msg) => {
+    const el = document.getElementById('episode-error');
+    if (el) el.textContent = msg || '';
+  };
+
+  const renderEpisodesList = () => {
+    const listEl = document.getElementById('episodes-list');
+    if (!listEl) return;
+    if (!patientEpisodesCache.length) {
+      listEl.innerHTML = '<div style="font-size:12.5px; color:var(--text-muted);">Hozircha saqlangan kasallik epizodlari yo\'q.</div>';
+      return;
+    }
+    listEl.innerHTML = patientEpisodesCache.map((ep) => {
+      const disUz = EPISODE_DISEASE_UZ[ep.diseaseCode] || ep.diseaseCode;
+      const monUz = MONTH_NAMES_UZ[Number(ep.month)] || String(ep.month);
+      const isPatientSrc = ep.source === 'patient';
+      const srcBadge = isPatientSrc
+        ? '<span style="font-size:11px;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:10px;font-weight:600;">Bemor</span>'
+        : '<span style="font-size:11px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:10px;font-weight:600;">Shifokor tashxisi</span>';
+      const delBtn = isPatientSrc
+        ? `<button type="button" class="btn btn-ghost btn-sm btn-del-episode" data-id="${_escInput(ep.id)}" aria-label="${_escInput(disUz)} ${_escInput(ep.year)} epizodini o'chirish" style="color:#dc2626;padding:4px 10px;font-size:12px;">O'chirish</button>`
+        : '';
+      return `
+        <div class="episode-row" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 12px;">
+          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;">
+            <strong style="font-size:13.5px;color:var(--text-dark);">${_escInput(disUz)}</strong>
+            <span style="font-size:12.5px;color:var(--text-muted);">${_escInput(monUz)}, ${_escInput(ep.year)}</span>
+            ${srcBadge}
+          </div>
+          ${delBtn}
+        </div>`;
+    }).join('');
+  };
+
+  const loadEpisodesList = async () => {
+    try {
+      const res = await api.patient.getEpisodes();
+      if (res?.success && Array.isArray(res?.data?.episodes)) {
+        patientEpisodesCache = res.data.episodes;
+        renderEpisodesList();
+      }
+    } catch (_) {}
+  };
+
+  document.getElementById('btn-add-episode')?.addEventListener('click', async () => {
+    if (episodeBusy) return;
+    const diseaseCode = document.getElementById('ep-disease')?.value || '';
+    const month = parseInt(document.getElementById('ep-month')?.value || '', 10);
+    const year = parseInt(document.getElementById('ep-year')?.value || '', 10);
+    const maxYr = new Date().getFullYear();
+
+    if (!diseaseCode) { setEpisodeError('Kasallikni tanlang'); return; }
+    if (!Number.isInteger(month) || month < 1 || month > 12) { setEpisodeError('Oyni tanlang'); return; }
+    if (!Number.isInteger(year) || year < 2000 || year > maxYr) {
+      setEpisodeError(`Yil 2000 dan ${maxYr} gacha bo'lishi kerak`);
+      return;
+    }
+
+    setEpisodeError('');
+    const btn = document.getElementById('btn-add-episode');
+    episodeBusy = true;
+    if (btn) btn.disabled = true;
+    try {
+      const res = await api.patient.addEpisode({ diseaseCode, month, year });
+      if (!res?.success) {
+        setEpisodeError(res?.message || 'Epizodni saqlab bo\'lmadi');
+        return;
+      }
+      await loadEpisodesList();
+    } catch (e) {
+      setEpisodeError(e?.message || 'Epizodni saqlashda xatolik');
+    } finally {
+      episodeBusy = false;
+      if (btn) btn.disabled = false;
+    }
+  });
+
+  document.getElementById('ep-year')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      document.getElementById('btn-add-episode')?.click();
+    }
+  });
+
+  document.getElementById('episodes-list')?.addEventListener('click', async (e) => {
+    const delBtn = e.target.closest('.btn-del-episode');
+    if (!delBtn || episodeBusy) return;
+    const id = delBtn.dataset.id;
+    if (!id) return;
+    setEpisodeError('');
+    episodeBusy = true;
+    delBtn.disabled = true;
+    try {
+      const res = await api.patient.deleteEpisode(id);
+      if (!res?.success) {
+        setEpisodeError(res?.message || 'Epizodni o\'chirib bo\'lmadi');
+        return;
+      }
+      await loadEpisodesList();
+    } catch (err) {
+      setEpisodeError(err?.message || 'Epizodni o\'chirishda xatolik');
+    } finally {
+      episodeBusy = false;
+      delBtn.disabled = false;
+    }
+  });
+
+  loadEpisodesList();
+
+  /* ── Severity buttons (Fixed Logic) ── */
+  document.querySelectorAll('.severity-radio').forEach(radio => {
+    radio.addEventListener('change', (e) => {
+      // 1. Reset barcha tugmalar
+      document.querySelectorAll('#severity-group .sev-btn').forEach(btn => {
+        btn.classList.remove('active');
+        btn.style.borderColor = 'var(--border)';
+        btn.style.background = 'var(--white)';
+      });
+      // 2. Aktivni topamiz
+      const label = e.target.closest('label');
+      const activeBtn = label.querySelector('.sev-btn');
+      activeBtn.classList.add('active');
+      activeBtn.style.borderColor = 'var(--primary)';
+      activeBtn.style.background = '#eff6ff';
+      selectedSeverity = e.target.value;
+      Validation.clearError('severity-error');
+    });
+  });
+
+  /* ── SUBMIT: AI Tahlil ── */
+  document.getElementById('analyze-btn')?.addEventListener('click', async () => {
+    let isValid = true;
+    
+    // Check Symptoms
+    if (selectedSymptoms.length === 0) {
+      Validation.showError('symptoms-error', 'Kamida 1 ta simptom qo\'shishingiz kerak');
+      isValid = false;
+    } else {
+      Validation.clearError('symptoms-error');
+    }
+
+    // Check Severity
+    if (!selectedSeverity) { 
+      Validation.showError('severity-error', 'Og\'irlik darajasini tanlang'); 
+      isValid = false;
+    } else {
+      Validation.clearError('severity-error');
+    }
+
+    if (!isValid) return;
+
+    const payload = {
+      age:                parseInt(document.getElementById('age').value),
+      month:              parseInt(document.getElementById('month').value),
+      season:             document.getElementById('season').value,
+      gender:             document.querySelector('input[name="gender"]:checked')?.value === 'Ayol' ? 'female' : 'male',
+      previousDiseases:   selectedDiseases.map(d => d.en),
+      chronicConditions:  [...document.querySelectorAll('input[name="chronic"]:checked')].map(cb => cb.value),
+      vitals: {
+        bp:               document.getElementById('bp-sys').value && document.getElementById('bp-dia').value
+                            ? `${document.getElementById('bp-sys').value}/${document.getElementById('bp-dia').value}` : undefined,
+        heartRate:        parseInt(document.getElementById('heart-rate').value) || undefined,
+        temperature:      parseFloat(document.getElementById('temp').value) || undefined,
+        oxygen:           parseFloat(document.getElementById('oxygen').value) || undefined,
+        weight:           parseFloat(document.getElementById('weight').value) || undefined,
+        height:           parseFloat(document.getElementById('height').value) || undefined,
+      },
+      currentSymptoms:    selectedSymptoms.map(s => s.en),
+      severityLevel:      selectedSeverity,
+      symptomDuration:    document.querySelector('input[name="duration"]:checked')?.value || '1',
+      additionalNotes:    document.getElementById('notes').value,
+    };
+
+    // Emergency manual check
+    const hasEmergency = selectedSymptoms.some(s => s.emergency);
+    if (hasEmergency) {
+      if (!confirm("⚠️ DIQQAT! Jiddiy simptomlar aniqlandi!\nDarhol 103 ga qo'ng'iroq qiling yoki kasalxonaga boring.\nShifokorga ko'rinishni kechiktirmang!\n\nBaribir tahlil qilishni xohlaysizmi?")) {
+        return;
+      }
+    }
+
+    /* ── Progress Animation & Execution ── */
+    const overlay  = document.getElementById('ai-progress-overlay');
+    const bar      = document.getElementById('progress-bar');
+    const pct      = document.getElementById('progress-pct');
+    const msgEl    = document.getElementById('progress-msg');
+    const errEl    = document.getElementById('submit-error');
+    
+    errEl.classList.add('hidden');
+    overlay.classList.remove('hidden');
+
+    const msgs = [
+      [20, 'Mavsumiy xavflar tekshirilmoqda (1/2)...'],
+      [50, 'Kasallik taraqqiyoti modellari ulanmoqda (2/2)...'],
+      [80, 'Klinik qoidalar tekshirilmoqda...'],
+      [95, 'Klinik xulosa tayyorlanmoqda...']
+    ];
+    let msgIdx = 0;
+    const ticker = setInterval(() => {
+      if (msgIdx >= msgs.length) { clearInterval(ticker); return; }
+      const [w, m] = msgs[msgIdx++];
+      bar.style.width = w + '%'; 
+      pct.textContent = w + '%'; 
+      msgEl.textContent = m;
+    }, 600);
+
+    try {
+      // 1. Save data
+      const saveRes = await api.data.save(payload);
+      if (!saveRes?.success) {
+        throw new Error('Ma\'lumot saqlanmadi. Backend server ulanishini tekshiring.');
+      }
+      const savedId = saveRes.data?.id || saveRes.data?.record?.id;
+
+      // Fast forward progress visually
+      bar.style.width = '50%'; pct.textContent = '50%'; 
+      msgEl.textContent = '✅ Saqlandi! Server AI modullarini kutmoqda...';
+
+      // 2. Perform AI computation
+      const aiRes = await api.ai.analyze(savedId);
+      
+      clearInterval(ticker);
+      bar.style.width = '100%'; pct.textContent = '100%'; 
+      msgEl.textContent = '🎉 Barcha tahlillar yakunlandi!';
+
+      if (!aiRes?.success) {
+        throw new Error('AI Engine bilan ishlashda xatolik yuz berdi.');
+      }
+
+      // 3. Save result and redirect
+      const resultData = aiRes.data?.result || aiRes.data || aiRes;
+      sessionStorage.setItem('aiResult', JSON.stringify(resultData));
+      sessionStorage.setItem('ai_result', JSON.stringify(resultData));
+      
+      setTimeout(() => {
+        window.location.href = 'ai-results.html';
+      }, 700);
+
+    } catch (err) {
+      clearInterval(ticker);
+      overlay.classList.add('hidden');
+      errEl.textContent = '⚠ Xatolik: ' + (err.message || 'Tarmoq xatosi yoki server o\'chiq.');
+      errEl.classList.remove('hidden');
+      window.scrollTo(0, document.body.scrollHeight);
+    }
+  });
+</script>
+</body>
+</html>

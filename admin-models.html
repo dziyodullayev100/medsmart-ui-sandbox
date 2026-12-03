@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Model Sozlamalari — MedSmart ADMIN</title>
+  <link rel="stylesheet" href="css/main.css?v=2"/>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Menyu">☰</button>
+
+  <main class="main-content">
+    <header class="flex items-center justify-between mb-32">
+      <div>
+        <h2 style="font-size:28px; font-weight:800; letter-spacing:-0.5px;">AI Model Sozlamalari</h2>
+        <p style="color:var(--text-muted); font-size:14px;" id="model-subtitle">Yuklanmoqda...</p>
+      </div>
+      <button class="btn btn-primary" onclick="loadModels()">
+        <i data-lucide="refresh-cw" style="width:15px;"></i> Yangilash
+      </button>
+    </header>
+
+    <!-- Model Cards -->
+    <div id="model-grid" class="grid-2">
+      <!-- Filled dynamically -->
+    </div>
+
+    <!-- AI Engine Full Health Section -->
+    <div class="card mt-24">
+      <div class="card-header">
+        <h4>AI Engine To'liq Diagnostikasi</h4>
+      </div>
+      <div class="card-body">
+        <div id="diag-content" style="color:var(--text-muted); font-size:13px; text-align:center; padding:24px;">
+          Yuklanmoqda...
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/api.js"></script>
+<script>
+  const modelIcons    = { seasonal:'sun', progression:'trending-up' };
+  const modelNames    = { seasonal:'Mavsumiy Bashorat', progression:'Kasallik Taraqqiyoti' };
+  const modelAccents  = ['var(--primary)', '#10b981'];
+
+  const fmtPct = (v) => (v != null && Number.isFinite(Number(v))) ? `${(Number(v) * 100).toFixed(2)}%` : '—';
+  const fmtDec = (v, d = 4) => (v != null && Number.isFinite(Number(v))) ? Number(v).toFixed(d) : '—';
+
+  const renderBaselineTable = (baselines, esc) => {
+    if (!baselines || typeof baselines !== 'object') return '';
+    const entries = Object.entries(baselines);
+    if (!entries.length) return '';
+    const rows = entries.map(([name, b]) => `
+      <tr>
+        <td style="padding:4px 6px; border-bottom:1px solid var(--border);"><code>${esc(name)}</code></td>
+        <td style="padding:4px 6px; border-bottom:1px solid var(--border); text-align:right;">${esc(fmtPct(b?.top1))}</td>
+        <td style="padding:4px 6px; border-bottom:1px solid var(--border); text-align:right;">${esc(fmtPct(b?.top3))}</td>
+        <td style="padding:4px 6px; border-bottom:1px solid var(--border); text-align:right;">${esc(fmtDec(b?.log_loss, 4))}</td>
+        <td style="padding:4px 6px; border-bottom:1px solid var(--border); text-align:right;">${esc(fmtDec(b?.ece, 4))}</td>
+      </tr>`).join('');
+    return `
+      <div style="margin-top:10px; font-size:12px;">
+        <div style="font-weight:700; color:var(--text-dark); margin-bottom:4px;">Bazaviy taqqoslash (baseline_metrics):</div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; font-size:11px;">
+            <thead>
+              <tr style="color:var(--text-muted); border-bottom:1px solid var(--border);">
+                <th style="padding:4px 6px; text-align:left;">Bazaviy</th>
+                <th style="padding:4px 6px; text-align:right;">Top-1</th>
+                <th style="padding:4px 6px; text-align:right;">Top-3</th>
+                <th style="padding:4px 6px; text-align:right;">Log-loss</th>
+                <th style="padding:4px 6px; text-align:right;">ECE</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>`;
+  };
+
+  window.loadModels = async () => {
+    const grid = document.getElementById('model-grid');
+    const diag = document.getElementById('diag-content');
+    grid.innerHTML = '<p style="text-align:center; padding:24px; color:var(--text-muted);">Yuklanmoqda...</p>';
+
+    try {
+      const infoRes = await api.request('GET', '/api/admin/model-info', null, { silent: true });
+
+      if (infoRes?.data?.models) {
+        const esc = typeof escapeHtml === 'function' ? escapeHtml : (s) => String(s ?? '');
+        const allModels = infoRes.data.models;
+        const allowed = ['seasonal', 'progression'];
+        const models = Object.entries(allModels).filter(([key]) => allowed.includes(key.toLowerCase()));
+
+        grid.innerHTML = models.map(([key, m], i) => {
+          const isOnline = m.status === 'active';
+          const icon = modelIcons[key.toLowerCase()] || 'cpu';
+          const title = m.name || modelNames[key.toLowerCase()] || key;
+          const algorithm = m.algorithm || 'Machine Learning';
+          const accent = modelAccents[i] || 'var(--primary)';
+          const dataVer = m.data_version ?? m.dataVersion;
+          const top1Exact = m.top1_accuracy != null ? fmtPct(m.top1_accuracy) : m.accuracy;
+          const top3Exact = m.top3_accuracy != null ? fmtPct(m.top3_accuracy) : m.top3Accuracy;
+          return `
+            <div class="card" style="border-top:3px solid ${accent}; position:relative; overflow:hidden;">
+              <div class="card-body">
+                <div class="flex items-center gap-10 mb-12">
+                  <div style="background:${accent}20; border-radius:10px; padding:8px;">
+                    <i data-lucide="${icon}" style="width:20px; height:20px; color:${accent};"></i>
+                  </div>
+                  <div>
+                    <div style="font-weight:800; font-size:15px;">${esc(title)}</div>
+                    <div style="font-size:12px; color:var(--text-muted);">${esc(algorithm)}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-8 mb-8">
+                  <div class="health-dot ${isOnline ? 'online' : 'offline'}"></div>
+                  <span style="font-size:13px; font-weight:600;">${isOnline ? 'Faol' : 'Offline'}</span>
+                </div>
+                ${top1Exact ? `<div style="font-size:13px; color:var(--text-dark);">Aniqlik (Top-1): <b>${esc(top1Exact)}</b> <span style="font-size:11px; color:var(--text-muted); font-style:italic;">(sintetik ma'lumotda; klinik aniqlik emas)</span></div>` : ''}
+                ${top3Exact ? `<div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Top-3 aniqlik: <b>${esc(top3Exact)}</b></div>` : ''}
+                ${m.log_loss != null ? `<div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Log-loss: <b>${esc(fmtDec(m.log_loss, 4))}</b>${m.ece != null ? ` · ECE: <b>${esc(fmtDec(m.ece, 4))}</b>` : ''}</div>` : ''}
+                ${dataVer ? `<div style="font-size:11px; color:var(--text-muted); margin-top:4px;">Ma'lumot versiyasi: <code>${esc(dataVer)}</code></div>` : ''}
+                ${m.prior_source_status ? `<div style="font-size:11px; color:var(--text-muted); margin-top:4px;">Prior holati: <b>${esc(m.prior_source_status)}</b></div>` : ''}
+                ${m.classes_count != null ? `<div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Kasallik sinflari: <b>${esc(m.classes_count)}</b></div>` : ''}
+                ${m.rules_count != null ? `<div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Qoidalar soni: <b>${esc(m.rules_count)}</b></div>` : ''}
+                ${m.unique_diseases != null ? `<div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Unikal kasalliklar: <b>${esc(m.unique_diseases)}</b></div>` : ''}
+                ${renderBaselineTable(m.baseline_metrics, esc)}
+                ${m.honest_assessment ? `<div id="${esc(key)}-honest-assessment" style="margin-top:10px; padding:8px 10px; background:#fef3c7; border-left:3px solid #f59e0b; border-radius:6px; font-size:12px; color:#78350f;"><b>Halol baho:</b> ${esc(m.honest_assessment)}</div>` : ''}
+              </div>
+            </div>`;
+        }).join('');
+
+        const totalMods = Object.keys(allModels).length;
+        const activeMods = Object.values(allModels).filter((m) => m && m.status === 'active').length;
+        const isAiOnline = infoRes?.data?.aiEngine === 'online';
+        if (isAiOnline) {
+          diag.innerHTML = `
+            <div style="display:flex; flex-wrap:wrap; gap:12px;">
+              <div class="badge badge-success" style="padding:8px 16px; font-size:13px;">AI Engine: Ishlayapti ✓</div>
+              <div class="badge" style="background:#d1fae5; color:#065f46; padding:8px 16px; font-size:13px;">Faol modullar: ${esc(activeMods)}/${esc(totalMods)}</div>
+            </div>
+            <p style="margin-top:12px; font-size:13px; color:var(--text);">Metrikalar <code>/api/admin/model-info</code> orqali fayldan dinamik yuklandi.</p>`;
+        } else {
+          diag.innerHTML = `
+            <div class="badge" style="background:#fee2e2; color:#ef4444; padding:8px 16px; font-size:13px;">AI Engine: Offline ✗</div>
+            <p style="margin-top:12px; font-size:13px; color:var(--text-muted);">AI Engine bilan aloqa yo'q. Fayldagi oxirgi model metrikalari ko'rsatildi.</p>`;
+        }
+      } else {
+        grid.innerHTML = '<p style="text-align:center; padding:24px; color:var(--text-muted);">Model ma\'lumotlari mavjud emas</p>';
+        diag.innerHTML = '<span style="color:var(--text-muted);">Ma\'lumot topilmadi</span>';
+      }
+    } catch(e) {
+      const esc = typeof escapeHtml === 'function' ? escapeHtml : (s) => String(s ?? '');
+      grid.innerHTML = `<p style="text-align:center; padding:24px; color:var(--danger);">Yuklanmadi: ${esc(e.message)}</p>`;
+    }
+    lucide.createIcons();
+    const now = new Date();
+    const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+    document.getElementById('model-subtitle').textContent = `Oxirgi yangilanish: ${timeStr}`;
+  };
+
+  (async () => {
+    await auth.checkAuth({ requiredRole: 'admin' });
+    lucide.createIcons();
+    const st = document.getElementById('sidebar-toggle');
+    const sb = document.querySelector('.sidebar');
+    let ov = document.querySelector('.sidebar-overlay') || document.createElement('div');
+    if (!ov.parentNode) { ov.className = 'sidebar-overlay'; document.body.appendChild(ov); }
+    st?.addEventListener('click', () => { sb.classList.add('open'); ov.classList.add('show'); });
+    ov.addEventListener('click', () => { sb.classList.remove('open'); ov.classList.remove('show'); });
+
+    await loadModels();
+  })();
+</script>
+</body>
+</html>

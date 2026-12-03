@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sozlamalar — MedSmart AI</title>
+  <link rel="stylesheet" href="css/main.css?v=2"/>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="css/forms.css?v=2"/>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    /* ── Layout ── */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* ── Left Nav ── */
+    .settings-nav {
+      position: sticky; top: 24px;
+      background: #fff;
+      border: 1px solid #e8ecf0;
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    }
+    .settings-nav-label {
+      font-size: 10px; font-weight: 700;
+      color: #94a3b8; letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 10px 14px 6px;
+    }
+    .settings-nav a {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px; font-weight: 500;
+      color: #475569;
+      text-decoration: none;
+      transition: all 0.18s;
+      margin-bottom: 2px;
+    }
+    .settings-nav a .s-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; flex-shrink: 0;
+      background: #f1f5f9;
+      transition: all 0.18s;
+    }
+    .settings-nav a:hover { background: #f8fafc; color: #1e293b; }
+    .settings-nav a:hover .s-icon { background: #e0e7ff; }
+    .settings-nav a.active {
+      background: linear-gradient(135deg, #eff6ff, #dbeafe);
+      color: #1d4ed8; font-weight: 600;
+    }
+    .settings-nav a.active .s-icon {
+      background: linear-gradient(135deg, #3b5bdb, #60a5fa);
+      color: #fff;
+    }
+
+    /* ── Section Cards ── */
+    .settings-section { display: none; }
+    .settings-section.active { display: block; }
+
+    .s-card {
+      background: #fff;
+      border: 1px solid #e8ecf0;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+      margin-bottom: 16px;
+    }
+    .s-card-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .s-card-header-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .s-card-header-icon.blue   { background: linear-gradient(135deg,#dbeafe,#bfdbfe); }
+    .s-card-header-icon.purple { background: linear-gradient(135deg,#ede9fe,#ddd6fe); }
+    .s-card-header-icon.red    { background: linear-gradient(135deg,#fee2e2,#fecaca); }
+    .s-card-header-icon.green  { background: linear-gradient(135deg,#d1fae5,#a7f3d0); }
+    .s-card-header h3 { font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 2px; }
+    .s-card-header p  { font-size: 12px; color: #64748b; }
+    .s-card-body { padding: 24px; }
+
+    /* ── Avatar section ── */
+    .avatar-row {
+      display: flex; align-items: center; gap: 18px;
+      background: linear-gradient(135deg, #f0f7ff 0%, #f0fdf9 100%);
+      border: 1px solid #e0edff;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 22px;
+    }
+    .avatar-big {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: linear-gradient(135deg, #3b5bdb, #60a5fa);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; font-weight: 800; color: #fff; flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(59,91,219,0.3);
+    }
+    .avatar-info-name  { font-size: 15px; font-weight: 700; color: #1e293b; }
+    .avatar-info-email { font-size: 13px; color: #64748b; margin-top: 2px; }
+    .avatar-info-role  { font-size: 11px; font-weight: 600; color: #3b5bdb;
+      background: #eff6ff; padding: 2px 8px; border-radius: 6px;
+      display: inline-block; margin-top: 6px; }
+
+    /* ── Form fields ── */
+    .field-grid-2 {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+      margin-bottom: 16px;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-label {
+      font-size: 11.5px; font-weight: 700;
+      color: #475569; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .field-label .req { color: #ef4444; margin-left: 2px; }
+    .field-input, .field-select {
+      padding: 11px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 14px; font-family: inherit;
+      color: #1e293b; background: #f8fafc;
+      outline: none; transition: all 0.2s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .field-input::placeholder { color: #94a3b8; }
+    .field-input:hover, .field-select:hover { border-color: #94a3b8; background: #fff; }
+    .field-input:focus, .field-select:focus {
+      border-color: #3b5bdb;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(59,91,219,0.1);
+    }
+    .field-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px; cursor: pointer;
+    }
+    .pw-field { position: relative; }
+    .pw-field .field-input { padding-right: 44px; }
+    .pw-toggle {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      color: #94a3b8; font-size: 16px; transition: color 0.2s;
+    }
+    .pw-toggle:hover { color: #3b5bdb; }
+    .field-err {
+      font-size: 11.5px; color: #dc2626; font-weight: 500;
+      display: none; margin-top: 3px;
+    }
+    .field-err.show { display: block; }
+
+    /* ── Account info grid ── */
+    .acc-info-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      background: #f8fafc; border-radius: 12px;
+      border: 1px solid #e8ecf0; padding: 16px;
+      margin-bottom: 20px;
+    }
+    .acc-info-label {
+      font-size: 10.5px; font-weight: 700; color: #94a3b8;
+      text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;
+    }
+    .acc-info-val { font-size: 14px; font-weight: 600; color: #1e293b; }
+
+    /* ── Danger zone ── */
+    .danger-zone {
+      border: 1.5px solid #fecaca;
+      border-radius: 12px;
+      padding: 20px;
+      background: linear-gradient(135deg, #fff5f5, #fff1f1);
+    }
+    .danger-zone-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .danger-zone-header h4 { font-size: 15px; font-weight: 700; color: #dc2626; }
+    .danger-zone p { font-size: 13px; color: #6b7280; margin-bottom: 16px; line-height: 1.6; }
+
+    /* ── Save button row ── */
+    .form-actions {
+      display: flex; justify-content: flex-end;
+      padding-top: 16px;
+      border-top: 1px solid #f1f5f9;
+      margin-top: 16px;
+    }
+
+    /* ── Premium Buttons ── */
+    .btn-save {
+      padding: 11px 24px;
+      background: linear-gradient(135deg, #3b5bdb, #2f4ac4);
+      color: #fff; border: none; border-radius: 10px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 4px 14px rgba(59,91,219,0.35);
+      transition: all 0.25s; display: flex; align-items: center; gap: 7px;
+    }
+    .btn-save:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(59,91,219,0.4);
+    }
+    .btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-delete {
+      padding: 11px 20px;
+      background: #fff; border: 1.5px solid #fca5a5;
+      color: #dc2626; border-radius: 10px;
+      font-size: 14px; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+      transition: all 0.2s;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .btn-delete:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 28px; right: 28px;
+      padding: 13px 20px; border-radius: 12px;
+      font-size: 14px; font-weight: 600; color: #fff;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+      transform: translateY(120%);
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      z-index: 9999; display: flex; align-items: center; gap: 10px; max-width: 360px;
+    }
+    .toast.show    { transform: translateY(0); }
+    .toast.success { background: linear-gradient(135deg,#059669,#10b981); }
+    .toast.error   { background: linear-gradient(135deg,#dc2626,#ef4444); }
+    .toast.info    { background: linear-gradient(135deg,#2563eb,#3b82f6); }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+      z-index: 8000; display: none;
+      align-items: center; justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: 20px;
+      padding: 32px; max-width: 420px; width: 90%;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.2);
+      animation: modalIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes modalIn { from{opacity:0;transform:scale(0.9)} to{opacity:1;transform:scale(1)} }
+    .modal-icon { font-size: 40px; margin-bottom: 12px; }
+    .modal-box h4 { font-size: 18px; font-weight: 800; color: #1e293b; margin-bottom: 8px; }
+    .modal-box p  { font-size: 13px; color: #64748b; line-height: 1.6; margin-bottom: 20px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+    .btn-modal-cancel {
+      padding: 10px 20px; border: 1.5px solid #e2e8f0;
+      border-radius: 10px; background: #fff; color: #475569;
+      font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit;
+      transition: all 0.2s;
+    }
+    .btn-modal-cancel:hover { background: #f8fafc; }
+    .btn-modal-confirm {
+      padding: 10px 20px;
+      background: linear-gradient(135deg,#dc2626,#ef4444);
+      color: #fff; border: none; border-radius: 10px;
+      font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit;
+      transition: all 0.2s;
+    }
+    .btn-modal-confirm:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-modal-confirm:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(220,38,38,0.35); }
+
+    @media(max-width:768px) {
+      .settings-grid { grid-template-columns: 1fr; }
+      .settings-nav  { position: static; display: flex; gap: 4px; overflow-x: auto; padding: 8px; }
+      .settings-nav a{ white-space: nowrap; }
+      .field-grid-2  { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-badge">🏥</div>
+      <div>
+        <div style="color:#fff; font-weight:800; font-size:18px; letter-spacing: -0.5px;">
+          MedSmart<span style="color:var(--primary);"> AI</span>
+        </div>
+        <div style="color:rgba(255,255,255,0.4); font-size:11px; font-weight:500;">Intelligence Engine</div>
+      </div>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="avatar js-user-avatar">M</div>
+      <div style="min-width:0; flex:1;">
+        <div style="font-size:13px; font-weight:700; color:#fff;" class="js-user-name truncate">Malika Yusupova</div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <div class="user-status"></div>
+          <span style="font-size:11px; color:rgba(255,255,255,0.45);" class="js-user-role">Bemor</span>
+        </div>
+      </div>
+      <i data-lucide="chevron-right" style="width:14px; color:rgba(255,255,255,0.2);"></i>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">ASOSIY</div>
+      <a href="dashboard.html"><i data-lucide="layout-dashboard"></i> Bosh sahifa</a>
+      <a href="data-input.html"><i data-lucide="file-text"></i> Ma'lumot kiriting</a>
+      <a href="file-upload.html"><i data-lucide="folder-up"></i> Fayl yuklash</a>
+
+      <div class="sidebar-section-label">TAHLIL</div>
+      <a href="ai-results.html"><i data-lucide="brain-circuit"></i> AI Tahlil</a>
+      <a href="history.html"><i data-lucide="history"></i> Tarix</a>
+
+      <div class="sidebar-section-label">BOSHQALAR</div>
+      <a href="settings.html" class="active"><i data-lucide="settings"></i> Sozlamalar</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="login.html" class="js-logout"><i data-lucide="log-out"></i> Chiqish</a>
+    </div>
+  </aside>
+
+  <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Menyu">☰</button>
+
+  <main class="main-content">
+    <div class="page-header mb-24">
+      <h2 style="font-size:22px;font-weight:800;">⚙️ Sozlamalar</h2>
+      <p style="color:var(--text-muted);font-size:14px;margin-top:4px;">Profil va hisob ma'lumotlarini boshqaring</p>
+    </div>
+
+    <div class="settings-grid">
+
+      <!-- Left nav -->
+      <div class="settings-nav">
+        <div class="settings-nav-label">Sozlamalar</div>
+        <a href="#" class="active" data-tab="profile">
+          <div class="s-icon">👤</div> Profil
+        </a>
+        <a href="#" data-tab="password">
+          <div class="s-icon">🔒</div> Parol
+        </a>
+        <a href="#" data-tab="account">
+          <div class="s-icon">⚙️</div> Hisob
+        </a>
+      </div>
+
+      <!-- Sections -->
+      <div>
+
+        <!-- PROFILE SECTION -->
+        <div class="s-card settings-section active" id="tab-profile">
+          <div class="s-card-header">
+            <div class="s-card-header-icon blue">👤</div>
+            <div>
+              <h3>Profil Ma'lumotlari</h3>
+              <p>Ismingiz va shaxsiy ma'lumotlaringizni yangilang — DB da saqlanadi</p>
+            </div>
+          </div>
+          <div class="s-card-body">
+            <div class="avatar-row">
+              <div class="avatar-big" id="avatar-preview">A</div>
+              <div>
+                <div class="avatar-info-name" id="display-name">Foydalanuvchi</div>
+                <div class="avatar-info-email" id="display-email">—</div>
+                <div class="avatar-info-role" id="display-role">—</div>
+              </div>
+            </div>
+            <form id="profile-form" novalidate>
+              <div class="field-grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="p-name">To'liq ism <span class="req">*</span></label>
+                  <input type="text" id="p-name" class="field-input" placeholder="Ism Familiya"/>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="p-phone">Telefon raqam</label>
+                  <input type="tel" id="p-phone" class="field-input" placeholder="+998 90 000 00 00"/>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="p-dob">Tug'ilgan sana</label>
+                  <input type="date" id="p-dob" class="field-input"/>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="p-gender">Jins</label>
+                  <select id="p-gender" class="field-select">
+                    <option value="">— Tanlang —</option>
+                    <option value="male">Erkak</option>
+                    <option value="female">Ayol</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="p-blood">Qon guruhi</label>
+                  <select id="p-blood" class="field-select">
+                    <option value="">— Tanlang —</option>
+                    <option>A+</option><option>A-</option>
+                    <option>B+</option><option>B-</option>
+                    <option>AB+</option><option>AB-</option>
+                    <option>O+</option><option>O-</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="p-occupation">Kasb</label>
+                  <input type="text" id="p-occupation" class="field-input" placeholder="Shifokor, O'qituvchi..."/>
+                </div>
+              </div>
+              <div class="field-group" style="margin-bottom:16px;">
+                <label class="field-label" for="p-address">Manzil</label>
+                <input type="text" id="p-address" class="field-input" placeholder="Shahar, tuman..."/>
+              </div>
+              <div class="field-grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="p-emergency">Favqulodda aloqa (ism)</label>
+                  <input type="text" id="p-emergency" class="field-input" placeholder="Yaqin kishingiz ismi"/>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="p-emergency-phone">Favqulodda aloqa (tel)</label>
+                  <input type="tel" id="p-emergency-phone" class="field-input" placeholder="+998 90 000 00 00"/>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" id="profile-btn" class="btn-save">💾 Saqlash</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- USER PLAN CARD (8B — faqat joriy reja va kunlik limit, to'lov/yangilash tugmasi yo'q) -->
+        <div class="s-card" id="user-plan-card" style="display:none; margin-top:16px;">
+          <div class="s-card-header">
+            <div class="s-card-header-icon blue">💳</div>
+            <div style="flex:1; min-width:0;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <h3 style="margin:0;">Reja</h3>
+                <span id="user-plan-badge" class="badge badge-info" style="font-size:12px;">—</span>
+              </div>
+              <p style="margin:4px 0 0 0;">Joriy foydalanish va kunlik AI tahlil limiti (Toshkent vaqti)</p>
+            </div>
+          </div>
+          <div class="s-card-body">
+            <div style="display:flex; flex-direction:column; gap:8px; font-size:13.5px; color:#334155;">
+              <div>Reja nomi: <b id="user-plan-name">—</b></div>
+              <div>Bugungi limit: <b id="user-plan-limit">—</b></div>
+              <div>Tarix ko'rinishi: <b id="user-plan-history">—</b></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RESEARCH CONSENT CARD (4C — only shown for patient when flag is enabled) -->
+        <div class="s-card" id="research-consent-card" style="display:none; margin-top:16px;">
+          <div class="s-card-header">
+            <div class="s-card-header-icon green">🔬</div>
+            <div style="flex:1; min-width:0;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <h3 style="margin:0;">Tadqiqot uchun anonim ma'lumot</h3>
+                <span id="consent-status-badge" class="badge badge-info" style="font-size:11.5px;">—</span>
+              </div>
+              <p style="margin:4px 0 0 0;">Rozilik ixtiyoriy — rozilik bermasangiz ham xizmatdan to'liq foydalanasiz.</p>
+            </div>
+          </div>
+          <div class="s-card-body">
+            <pre id="consent-text-box" style="white-space:pre-wrap; word-break:break-word; font-family:inherit; font-size:13px; line-height:1.55; color:#334155; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px; margin:0 0 16px 0;"></pre>
+
+            <div id="consent-grant-controls" style="display:none;">
+              <label for="consent-agree-checkbox" style="display:flex; align-items:flex-start; gap:10px; font-size:13.5px; color:#1e293b; cursor:pointer; margin-bottom:14px;">
+                <input type="checkbox" id="consent-agree-checkbox" style="margin-top:3px; width:18px; height:18px; flex-shrink:0;"/>
+                <span>Yuqoridagi shartlar bilan tanishdim va anonim tadqiqot ma'lumotlaridan foydalanishga ixtiyoriy rozilik beraman.</span>
+              </label>
+              <button type="button" id="btn-grant-consent" class="btn-save" disabled>✅ Rozilik beraman</button>
+            </div>
+
+            <div id="consent-revoke-controls" style="display:none;">
+              <button type="button" id="btn-revoke-consent" class="btn-delete">↩️ Rozilikni qaytarib olaman</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSWORD SECTION -->
+        <div class="s-card settings-section" id="tab-password">
+          <div class="s-card-header">
+            <div class="s-card-header-icon purple">🔒</div>
+            <div>
+              <h3>Parolni O'zgartirish</h3>
+              <p>Xavfsizlik uchun parolingizni muntazam yangilang</p>
+            </div>
+          </div>
+          <div class="s-card-body">
+            <form id="pw-form" novalidate style="max-width:460px;">
+              <div class="field-group" style="margin-bottom:14px;">
+                <label class="field-label" for="pw-current">Joriy parol <span class="req">*</span></label>
+                <div class="pw-field">
+                  <input type="password" id="pw-current" class="field-input" placeholder="Joriy parolingiz"/>
+                  <button type="button" class="pw-toggle" onclick="togglePw('pw-current',this)">👁</button>
+                </div>
+                <div class="field-err" id="pw-current-error"></div>
+              </div>
+              <div class="field-group" style="margin-bottom:14px;">
+                <label class="field-label" for="pw-new">Yangi parol <span class="req">*</span></label>
+                <div class="pw-field">
+                  <input type="password" id="pw-new" class="field-input" placeholder="Kamida 8 ta belgi, 1 katta harf, 1 raqam"/>
+                  <button type="button" class="pw-toggle" onclick="togglePw('pw-new',this)">👁</button>
+                </div>
+                <div class="field-err" id="pw-new-error"></div>
+              </div>
+              <div class="field-group" style="margin-bottom:4px;">
+                <label class="field-label" for="pw-confirm">Yangi parolni tasdiqlang <span class="req">*</span></label>
+                <div class="pw-field">
+                  <input type="password" id="pw-confirm" class="field-input" placeholder="Qaytaring"/>
+                  <button type="button" class="pw-toggle" onclick="togglePw('pw-confirm',this)">👁</button>
+                </div>
+                <div class="field-err" id="pw-confirm-error"></div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" id="pw-btn" class="btn-save">🔒 Parolni Yangilash</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- ACCOUNT SECTION -->
+        <div class="s-card settings-section" id="tab-account">
+          <div class="s-card-header">
+            <div class="s-card-header-icon green">⚙️</div>
+            <div>
+              <h3>Hisob Boshqaruvi</h3>
+              <p>Hisob holati va xavfli amallar</p>
+            </div>
+          </div>
+          <div class="s-card-body">
+            <div class="acc-info-grid">
+              <div class="acc-info-item">
+                <div class="acc-info-label">Foydalanuvchi ID</div>
+                <div class="acc-info-val" id="acc-id">—</div>
+              </div>
+              <div class="acc-info-item">
+                <div class="acc-info-label">Rol</div>
+                <div id="acc-role"><span class="badge badge-info">—</span></div>
+              </div>
+              <div class="acc-info-item">
+                <div class="acc-info-label">Email</div>
+                <div class="acc-info-val" id="acc-email">—</div>
+              </div>
+              <div class="acc-info-item">
+                <div class="acc-info-label">Holat</div>
+                <div><span class="badge badge-success">✅ Faol</span></div>
+              </div>
+            </div>
+            <div class="danger-zone">
+              <div class="danger-zone-header">
+                <span style="font-size:20px;">🗑️</span>
+                <h4>Hisobni O'chirish</h4>
+              </div>
+              <p>Hisobingizni o'chirsangiz, barcha tahlillar va tarix butunlay o'chiriladi. <strong>Bu amalni qaytarib bo'lmaydi!</strong></p>
+              <button class="btn-delete" id="delete-account-btn">🗑️ Hisobni O'chirish</button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /sections -->
+    </div><!-- /grid -->
+  </main>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal-box">
+    <div class="modal-icon">⚠️</div>
+    <h4>Hisobni o'chirmoqchimisiz?</h4>
+    <p>Bu amalni <strong>qaytarib bo'lmaydi</strong>. Barcha tahlillar, tarix va profil ma'lumotlari butunlay o'chiriladi.</p>
+    <div class="field-group" style="margin-bottom:0;">
+      <label class="field-label" for="confirm-delete-text">
+        Tasdiqlash uchun <strong style="color:#dc2626;">"O'CHIRISH"</strong> yozing:
+      </label>
+      <input type="text" id="confirm-delete-text" class="field-input" placeholder="O'CHIRISH"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" id="cancel-delete">Bekor qilish</button>
+      <button class="btn-modal-confirm" id="confirm-delete" disabled>🗑️ Ha, O'chirish</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/api.js"></script>
+<script src="js/validation.js"></script>
+<script>
+  lucide.createIcons();
+(async () => {
+  await auth.checkAuth();
+
+  // ── Sidebar toggle ──────────────────────────────
+  const sidebarToggle = document.getElementById('sidebar-toggle');
+  const sidebar = document.querySelector('.sidebar');
+  let overlay = document.querySelector('.sidebar-overlay');
+  if (!overlay) { overlay = document.createElement('div'); overlay.className = 'sidebar-overlay'; document.body.appendChild(overlay); }
+  sidebarToggle?.addEventListener('click', () => sidebar?.classList.toggle('open'));
+  overlay.addEventListener('click', () => sidebar?.classList.remove('open'));
+
+  // ── Toast helper ────────────────────────────────
+  function toast(msg, type = 'success') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = `toast ${type} show`;
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 3500);
+  }
+
+  // ── Tab navigation ──────────────────────────────
+  document.querySelectorAll('.settings-nav a').forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      const tab = link.dataset.tab;
+      document.querySelectorAll('.settings-nav a').forEach(l => l.classList.remove('active'));
+      document.querySelectorAll('.settings-section').forEach(s => s.classList.remove('active'));
+      link.classList.add('active');
+      document.getElementById('tab-' + tab)?.classList.add('active');
+    });
+  });
+
+  // ── Toggle password visibility ───────────────────
+  window.togglePw = (inputId, btn) => {
+    const el = document.getElementById(inputId);
+    const isText = el.type === 'text';
+    el.type = isText ? 'password' : 'text';
+    btn.textContent = isText ? '👁' : '🙈';
+  };
+
+  // ── Load profile from API ────────────────────────
+  async function loadProfile() {
+    try {
+      const res  = await api.user.getProfile();
+      const user = res?.data?.user;
+      const prof = res?.data?.profile;
+
+      if (user) {
+        document.getElementById('p-name').value   = user.name || '';
+        document.getElementById('display-name').textContent  = user.name || 'Foydalanuvchi';
+        document.getElementById('display-email').textContent = user.email || '';
+        document.getElementById('display-role').textContent  = { admin:'Administrator', doctor:'Shifokor', patient:'Bemor' }[user.role] || user.role || '';
+        document.getElementById('avatar-preview').textContent = (user.name || 'A')[0].toUpperCase();
+        document.getElementById('acc-id').textContent    = user.id || '—';
+        document.getElementById('acc-email').textContent = user.email || '—';
+        const esc = typeof escapeHtml === 'function' ? escapeHtml : (s) => String(s ?? '');
+        const roleLabel = { admin:'Administrator', doctor:'Shifokor', patient:'Bemor' }[user.role] || user.role || '';
+        document.getElementById('acc-role').innerHTML    = `<span class="badge badge-info">${esc(roleLabel)}</span>`;
+      }
+      if (prof) {
+        document.getElementById('p-phone').value          = prof.phone || '';
+        document.getElementById('p-dob').value            = prof.dateOfBirth ? prof.dateOfBirth.slice(0,10) : '';
+        document.getElementById('p-gender').value         = prof.gender || '';
+        document.getElementById('p-blood').value          = prof.bloodType || '';
+        document.getElementById('p-occupation').value     = prof.occupation || '';
+        document.getElementById('p-address').value        = prof.address || '';
+        document.getElementById('p-emergency').value      = prof.emergencyContact || '';
+        document.getElementById('p-emergency-phone').value= prof.emergencyPhone || '';
+      }
+    } catch(e) {
+      toast('Profil yuklanmadi: ' + (e.message || 'Xato'), 'error');
+    }
+  }
+  loadProfile();
+
+  // ── Research Consent (4C) ────────────────────────
+  async function loadResearchConsent() {
+    const card = document.getElementById('research-consent-card');
+    if (!card) return;
+    const u = auth.getUser();
+    if (!u || u.role !== 'patient' || !api.patient?.getConsents) {
+      card.style.display = 'none';
+      return;
+    }
+    try {
+      const res = await api.patient.getConsents({ silent: true });
+      if (!res || !res.success || !res.data?.enabled) {
+        card.style.display = 'none';
+        return;
+      }
+      const { text, version, granted } = res.data;
+      card.style.display = 'block';
+      card.dataset.version = version || 'v1-draft';
+
+      const textEl = document.getElementById('consent-text-box');
+      if (textEl) textEl.textContent = text || '';
+
+      const badgeEl = document.getElementById('consent-status-badge');
+      const grantWrap = document.getElementById('consent-grant-controls');
+      const revokeWrap = document.getElementById('consent-revoke-controls');
+      const cb = document.getElementById('consent-agree-checkbox');
+      const grantBtn = document.getElementById('btn-grant-consent');
+
+      if (granted) {
+        if (badgeEl) { badgeEl.textContent = '✅ Rozilik berilgan'; badgeEl.className = 'badge badge-success'; }
+        if (grantWrap) grantWrap.style.display = 'none';
+        if (revokeWrap) revokeWrap.style.display = 'block';
+      } else {
+        if (badgeEl) { badgeEl.textContent = '⏸ Rozilik berilmagan'; badgeEl.className = 'badge badge-info'; }
+        if (grantWrap) grantWrap.style.display = 'block';
+        if (revokeWrap) revokeWrap.style.display = 'none';
+        if (cb) cb.checked = false;
+        if (grantBtn) grantBtn.disabled = true;
+      }
+    } catch {
+      card.style.display = 'none';
+    }
+  }
+
+  document.getElementById('consent-agree-checkbox')?.addEventListener('change', (e) => {
+    const btn = document.getElementById('btn-grant-consent');
+    if (btn) btn.disabled = !e.target.checked;
+  });
+
+  document.getElementById('btn-grant-consent')?.addEventListener('click', async () => {
+    const card = document.getElementById('research-consent-card');
+    const cb = document.getElementById('consent-agree-checkbox');
+    const btn = document.getElementById('btn-grant-consent');
+    if (!cb?.checked || !btn || btn.disabled) return;
+    btn.disabled = true;
+    try {
+      const res = await api.patient.grantConsent({
+        type: 'research_anonymized',
+        version: card?.dataset?.version || 'v1-draft',
+      }, { silent: true });
+      if (res?.success) {
+        toast('✅ Tadqiqot roziligi saqlandi');
+        await loadResearchConsent();
+      } else {
+        toast('❌ ' + (res?.message || 'Rozilik saqlanmadi'), 'error');
+        btn.disabled = false;
+      }
+    } catch (err) {
+      toast('❌ ' + (err?.message || 'Xato'), 'error');
+      btn.disabled = false;
+    }
+  });
+
+  document.getElementById('btn-revoke-consent')?.addEventListener('click', async () => {
+    const btn = document.getElementById('btn-revoke-consent');
+    if (!btn || btn.disabled) return;
+    btn.disabled = true;
+    try {
+      const res = await api.patient.revokeConsent({ silent: true });
+      if (res?.success) {
+        toast('Rozilik qaytarib olindi', 'info');
+        await loadResearchConsent();
+      } else {
+        toast('❌ ' + (res?.message || 'Bekor qilinmadi'), 'error');
+      }
+    } catch (err) {
+      toast('❌ ' + (err?.message || 'Xato'), 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ── User Plan Card (8B — read-only, no payment/upgrade buttons) ──
+  async function loadUserPlan() {
+    const card = document.getElementById('user-plan-card');
+    if (!card || !api.user?.getFeatures) return;
+    try {
+      const res = await api.user.getFeatures({ silent: true });
+      if (!res?.success || !res.data) return;
+      const { label, plan, limits, usage } = res.data;
+      const planLabel = label || (plan ? plan.charAt(0).toUpperCase() + plan.slice(1) : '—');
+      const usedToday = Number(usage?.aiAnalysesToday ?? 0);
+      const dailyLimit = limits?.aiAnalysesPerDay;
+      const histDays = limits?.historyDays;
+
+      const badgeEl = document.getElementById('user-plan-badge');
+      const nameEl = document.getElementById('user-plan-name');
+      const limitEl = document.getElementById('user-plan-limit');
+      const histEl = document.getElementById('user-plan-history');
+
+      if (badgeEl) badgeEl.textContent = planLabel;
+      if (nameEl) nameEl.textContent = planLabel;
+      if (limitEl) {
+        limitEl.textContent = dailyLimit == null
+          ? `${usedToday} / Cheksiz`
+          : `${usedToday} / ${dailyLimit} ta`;
+      }
+      if (histEl) {
+        histEl.textContent = histDays == null ? 'Cheksiz' : `Oxirgi ${histDays} kun`;
+      }
+      card.style.display = 'block';
+    } catch { }
+  }
+  loadUserPlan();
+
+  loadResearchConsent();
+
+  // ── Save profile ─────────────────────────────────
+  document.getElementById('profile-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('p-name').value.trim();
+    if (!name || name.length < 2) {
+      toast('⚠ Ism kamida 2 ta belgi bo\'lishi kerak', 'error'); return;
+    }
+    const btn = document.getElementById('profile-btn');
+    btn.disabled = true; btn.textContent = 'Saqlanmoqda...';
+    try {
+      await api.user.updateProfile({
+        name,
+        phone:            document.getElementById('p-phone').value.trim() || undefined,
+        dateOfBirth:      document.getElementById('p-dob').value || undefined,
+        gender:           document.getElementById('p-gender').value || undefined,
+        bloodType:        document.getElementById('p-blood').value || undefined,
+        occupation:       document.getElementById('p-occupation').value.trim() || undefined,
+        address:          document.getElementById('p-address').value.trim() || undefined,
+        emergencyContact: document.getElementById('p-emergency').value.trim() || undefined,
+        emergencyPhone:   document.getElementById('p-emergency-phone').value.trim() || undefined,
+      });
+      // Update sidebar + avatar
+      document.querySelectorAll('.js-user-name').forEach(el => el.textContent = name);
+      document.getElementById('display-name').textContent  = name;
+      document.getElementById('avatar-preview').textContent = name[0].toUpperCase();
+      document.querySelectorAll('.js-user-avatar').forEach(el => el.textContent = name[0].toUpperCase());
+      // Update sessionStorage
+      const u = auth.getUser();
+      if (u) { u.name = name; sessionStorage.setItem('user', JSON.stringify(u)); }
+      toast('✅ Profil muvaffaqiyatli saqlandi!');
+    } catch(err) {
+      toast('❌ ' + (err.message || 'Saqlashda xato'), 'error');
+    } finally {
+      btn.disabled = false; btn.innerHTML = '💾 Saqlash';
+    }
+  });
+
+  // ── Change password ──────────────────────────────
+  document.getElementById('pw-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const cur     = document.getElementById('pw-current').value;
+    const nw      = document.getElementById('pw-new').value;
+    const confirm = document.getElementById('pw-confirm').value;
+
+    document.querySelectorAll('#pw-form .field-error').forEach(el => { el.textContent=''; el.classList.remove('visible'); });
+
+    let ok = true;
+    if (!cur) { showFErr('pw-current', 'Joriy parolni kiriting'); ok = false; }
+    if (!nw || nw.length < 8) { showFErr('pw-new', 'Kamida 8 ta belgi'); ok = false; }
+    else if (!/[A-Z]/.test(nw)) { showFErr('pw-new', 'Kamida 1 ta katta harf bo\'lishi shart'); ok = false; }
+    else if (!/[0-9]/.test(nw)) { showFErr('pw-new', 'Kamida 1 ta raqam bo\'lishi shart'); ok = false; }
+    if (nw !== confirm) { showFErr('pw-confirm', 'Parollar mos kelmaydi'); ok = false; }
+    if (!ok) return;
+
+    const btn = document.getElementById('pw-btn');
+    btn.disabled = true; btn.textContent = 'Yangilanmoqda...';
+    try {
+      await api.auth.changePassword(cur, nw);
+      toast('✅ Parol muvaffaqiyatli o\'zgartirildi!');
+      document.getElementById('pw-form').reset();
+    } catch(err) {
+      toast('❌ ' + (err?.message || 'Parol o\'zgartirishda xato'), 'error');
+    } finally {
+      btn.disabled = false; btn.innerHTML = '🔒 Parolni Yangilash';
+    }
+  });
+
+  function showFErr(id, msg) {
+    const el = document.getElementById(id + '-error');
+    if (el) { el.textContent = '⚠ ' + msg; el.classList.add('show'); }
+  }
+
+  // ── Delete account ───────────────────────────────
+  const deleteModal  = document.getElementById('delete-modal');
+  const confirmInput = document.getElementById('confirm-delete-text');
+  const confirmBtn   = document.getElementById('confirm-delete');
+
+  document.getElementById('delete-account-btn').addEventListener('click', () => {
+    deleteModal.classList.add('show');
+    confirmInput.value = '';
+    confirmBtn.disabled = true;
+  });
+  document.getElementById('cancel-delete').addEventListener('click', () => {
+    deleteModal.classList.remove('show');
+  });
+  confirmInput.addEventListener('input', () => {
+    confirmBtn.disabled = confirmInput.value.trim() !== "O'CHIRISH";
+  });
+  confirmBtn.addEventListener('click', async () => {
+    confirmBtn.disabled = true; confirmBtn.textContent = 'O\'chirilmoqda...';
+    try {
+      await api.request('DELETE', CONFIG.ENDPOINTS.DELETE_ACCOUNT);
+      toast('Hisobingiz o\'chirildi. Chiqilmoqda...', 'info');
+      setTimeout(() => auth.logout(), 2000);
+    } catch(err) {
+      toast('❌ ' + (err.message || 'O\'chirishda xato'), 'error');
+      confirmBtn.disabled = false; confirmBtn.innerHTML = '🗑️ Ha, O\'chirish';
+    }
+  });
+
+})();
+</script>
+</body>
+</html>

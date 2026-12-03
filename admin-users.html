@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Foydalanuvchilar — MedSmart ADMIN</title>
+  <link rel="stylesheet" href="css/main.css?v=2"/>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Menyu">☰</button>
+
+  <main class="main-content">
+    <header class="flex items-center justify-between mb-32">
+      <div>
+        <h2 style="font-size:28px; font-weight:800; letter-spacing:-0.5px;">Foydalanuvchilar</h2>
+        <p style="color:var(--text-muted); font-size:14px;" id="user-subtitle">Yuklanmoqda...</p>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="flex justify-between items-center w-full">
+          <h4>Barcha foydalanuvchilar</h4>
+          <div style="position:relative;">
+            <i data-lucide="search" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); width:14px; color:var(--text-muted);"></i>
+            <input type="text" id="search-input" placeholder="Qidirish..." style="padding:8px 12px 8px 32px; border-radius:var(--radius-sm); border:1px solid var(--border); font-size:13px; outline:none;" oninput="filterUsers(this.value)"/>
+          </div>
+        </div>
+      </div>
+      <div class="card-body" style="padding:0;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Foydalanuvchi</th>
+                <th>Rol</th>
+                <th>Email</th>
+                <th>Ro'yxatdan o'tgan sana</th>
+                <th>Holat</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody">
+              <tr><td colspan="5" style="text-align:center; padding:32px;"><span class="spinner spinner-dark"></span> Yuklanmoqda...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card-footer">
+        <div class="flex justify-between items-center">
+          <span style="font-size:12px; color:var(--text-muted);" id="pagination-info">—</span>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/api.js"></script>
+<script>
+  let allUsers = [];
+  const roleLabels  = { admin: 'Admin', doctor: 'Doktor', patient: 'Bemor' };
+  const roleColors  = { admin: '#1e293b', doctor: '#7c3aed', patient: '#10b981' };
+  const roleAvatarBg= { admin: '#dbeafe', doctor: '#ede9fe', patient: '#d1fae5' };
+  const roleAvatarFg= { admin: 'var(--primary)', doctor: '#7c3aed', patient: '#10b981' };
+  const esc = typeof escapeHtml === 'function' ? escapeHtml : (s) => String(s ?? '');
+
+  function renderRow(u) {
+    const rawName = u.name || '?';
+    const initials = esc(rawName.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase());
+    const role = u.role || 'patient';
+    const date = u.createdAt ? new Date(u.createdAt).toLocaleDateString('uz-UZ') : '—';
+    return `
+      <tr>
+        <td>
+          <div class="flex items-center gap-10">
+            <div class="avatar avatar-sm" style="background:${roleAvatarBg[role]||'#f1f5f9'}; color:${roleAvatarFg[role]||'#64748b'}; font-size:11px;">${initials}</div>
+            <div style="font-weight:700; font-size:13px;">${esc(u.name||'—')}</div>
+          </div>
+        </td>
+        <td><span class="badge" style="background:${roleColors[role]||'#64748b'}; color:#fff;">${esc(roleLabels[role]||role)}</span></td>
+        <td style="font-size:13px; color:var(--text-muted);">${esc(u.email||'—')}</td>
+        <td style="font-size:13px; color:var(--text-muted);">${esc(date)}</td>
+        <td>${u.isActive ? '<span class="badge badge-success">Faol</span>' : '<span class="badge" style="background:#f1f5f9; color:#64748b;">Nofaol</span>'}</td>
+      </tr>`;
+  }
+
+  window.filterUsers = function(q) {
+    const filtered = q ? allUsers.filter(u => (u.name+u.email).toLowerCase().includes(q.toLowerCase())) : allUsers;
+    const tbody = document.getElementById('users-tbody');
+    tbody.innerHTML = filtered.length ? filtered.map(renderRow).join('') : '<tr><td colspan="5" style="text-align:center; padding:32px; color:var(--text-muted);">Hech narsa topilmadi</td></tr>';
+  };
+
+  (async () => {
+    await auth.checkAuth({ requiredRole: 'admin' });
+    lucide.createIcons();
+
+    const sidebarToggle = document.getElementById('sidebar-toggle');
+    const sidebar       = document.querySelector('.sidebar');
+    let overlay = document.querySelector('.sidebar-overlay') || document.createElement('div');
+    if (!overlay.parentNode) { overlay.className = 'sidebar-overlay'; document.body.appendChild(overlay); }
+    sidebarToggle?.addEventListener('click', () => { sidebar.classList.add('open'); overlay.classList.add('show'); });
+    overlay.addEventListener('click', () => { sidebar.classList.remove('open'); overlay.classList.remove('show'); });
+
+    try {
+      const res = await api.request('GET', '/api/admin/users?limit=200');
+      if (res?.data?.users) {
+        allUsers = res.data.users;
+        const tbody = document.getElementById('users-tbody');
+        tbody.innerHTML = allUsers.length ? allUsers.map(renderRow).join('') : '<tr><td colspan="5" style="text-align:center; padding:32px;">Foydalanuvchilar topilmadi</td></tr>';
+        document.getElementById('pagination-info').textContent = `Jami ${allUsers.length} ta foydalanuvchi`;
+        document.getElementById('user-subtitle').textContent  = `Tizimda ro'yxatdan o'tgan barcha foydalanuvchilar (${allUsers.length} ta)`;
+      }
+    } catch(e) {
+      document.getElementById('users-tbody').innerHTML = `<tr><td colspan="5" style="text-align:center; padding:32px; color:var(--danger);">⚠ Yuklanmadi: ${esc(e.message)}</td></tr>`;
+    }
+  })();
+</script>
+</body>
+</html>

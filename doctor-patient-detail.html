@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bemor Klinik Tarixi | Doctor Panel</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lucide-static@0.321.0/font/lucide.min.css">
+  <style>
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --bg-clinical: #f0fdfa;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #10b981;
+    }
+
+    body {
+      background-color: var(--bg-clinical);
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .sidebar {
+      background: linear-gradient(180deg, #134e4a 0%, #0f766e 100%);
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border: 1px solid #e2e8f0;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    /* Locked AI card */
+    .locked-ai-card {
+      background: #fafafa;
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .safety-alert-banner {
+      background: #fee2e2;
+      border: 1.5px solid #f87171;
+      color: #991b1b;
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+
+    /* Two panels */
+    .two-panels-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .panel-doctor {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .panel-ai {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .badge-blind {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .badge-informed {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
+    /* Form styling */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #1e293b;
+      background: #ffffff;
+      transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .char-counter {
+      font-size: 11.5px;
+      color: #64748b;
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      max-width: 480px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .two-panels-grid {
+        grid-template-columns: 1fr;
+      }
+      .main-content {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-badge" style="background: linear-gradient(135deg, #0d9488, #2dd4bf); color:#fff;">🩺</div>
+        <div>
+          <div style="color:#fff; font-weight:800; font-size:18px; letter-spacing: -0.5px;">MedSmart<span style="color:#2dd4bf;"> DOCTOR</span></div>
+          <div style="color:rgba(255,255,255,0.4); font-size:11px; font-weight:500;">Clinical Dashboard</div>
+        </div>
+      </div>
+
+      <div class="sidebar-user">
+        <div class="avatar js-user-avatar">D</div>
+        <div style="min-width:0; flex:1;">
+          <div style="font-size:13px; font-weight:700; color:#fff;" class="js-user-name truncate">Dr. Shifokor</div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <div class="user-status"></div><span style="font-size:11px; color:rgba(255,255,255,0.45);">Shifokor</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="sidebar-section-label">KLINIK</div>
+        <a href="doctor-dashboard.html"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+        <a href="doctor-patients.html" class="active"><i data-lucide="users"></i> Bemorlar</a>
+        <a href="doctor-reports.html"><i data-lucide="file-text"></i> Hisobotlar</a>
+        <div class="sidebar-section-label">SOZLAMALAR</div>
+        <a href="settings.html"><i data-lucide="settings"></i> Profil</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="#" class="js-logout"><i data-lucide="log-out"></i> Chiqish</a>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" style="max-width: 1200px; margin: 0 auto; padding: 24px;">
+      <div class="page-header" style="margin-bottom: 24px;">
+        <a href="doctor-patients.html" class="text-sm" style="color:var(--primary); text-decoration:none; font-weight:600;">← Bemorlar ro'yxatiga qaytish</a>
+        <h2 id="patient-name" style="margin: 8px 0 4px 0; font-size: 24px; color: #0f172a;">Yuklanmoqda...</h2>
+        <p id="patient-email" style="margin: 0; color: #64748b; font-size: 14px;">—</p>
+      </div>
+
+      <!-- ALERTS & MESSAGES -->
+      <div id="status-alert" role="alert" aria-live="assertive" style="display:none; margin-bottom: 16px; padding: 12px 16px; border-radius: 8px; font-size: 14px;"></div>
+
+      <!-- SECTION 1: LATEST AI RESULT / TWO PANELS -->
+      <div id="ai-section">
+        <div class="card text-center py-32"><span class="spinner"></span> Yuklanmoqda...</div>
+      </div>
+
+      <!-- SECTION 2: DIAGNOSIS FORM -->
+      <div class="card" id="diagnosis-form-card" style="display:none;">
+        <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 16px;">
+          <h3 style="margin:0; font-size:18px; color:#0f172a;" id="form-heading">🩺 Shifokor Tashxisi</h3>
+          <p id="form-subtitle" style="margin:4px 0 0 0; font-size:13px; color:#64748b;">
+            AI natijasiga qaramasdan bemorni xolis baholang. Tashxis saqlangach, AI dastlabki bahosi ochiladi.
+          </p>
+        </div>
+
+        <div id="supersede-alert" style="display:none; background:#e0f2fe; border:1px solid #7dd3fc; color:#0369a1; padding:8px 12px; border-radius:6px; font-size:12.5px; margin-bottom:14px; justify-content:space-between; align-items:center;">
+          <span>✏️ <strong id="supersede-badge-text">Tuzatish rejimi</strong>: avvalgi tashxis bekor qilinmaydi, yangi tahrir yaratiladi.</span>
+          <button type="button" id="btn-cancel-supersede" class="btn btn-ghost" style="padding:2px 8px; font-size:11px;">Bekor qilish</button>
+        </div>
+
+        <form id="diagnosis-form" novalidate>
+          <input type="hidden" id="form-supersedes-id" value="">
+          <input type="hidden" id="form-ai-result-id" value="">
+
+          <div class="form-group">
+            <label class="form-label" for="diag-text">Tashxis matni (majburiy, shifokorning o'z so'zlari) *</label>
+            <textarea id="diag-text" class="form-control" rows="3" maxlength="1000" placeholder="Klinik tashxis, kasallik kechishi va bemor holati haqida batafsil..." required></textarea>
+            <div class="char-counter"><span id="diag-char-count">0</span> / 1000</div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+            <div class="form-group">
+              <label class="form-label" for="diag-disease">Kanonik kasallik klassi</label>
+              <select id="diag-disease" class="form-control">
+                <option value="">Tanlang...</option>
+                <option value="Allergy">Allergiya (Allergy)</option>
+                <option value="Asthma">Bronxial astma (Asthma)</option>
+                <option value="Bronchitis">Bronxit (Bronchitis)</option>
+                <option value="Diabetes">Qandli diabet (Diabetes)</option>
+                <option value="Eye Infection">Ko'z infeksiyasi (Eye Infection)</option>
+                <option value="Flu">Gripp (Flu)</option>
+                <option value="Food Poisoning">Ovqatdan zaharlanish (Food Poisoning)</option>
+                <option value="Heart Disease">Yurak kasalligi (Heart Disease)</option>
+                <option value="Hypertension">Gipertoniya (Hypertension)</option>
+                <option value="Joint Pain">Bo'g'im og'rig'i (Joint Pain)</option>
+                <option value="Kidney Disease">Buyrak kasalligi (Kidney Disease)</option>
+                <option value="">Boshqa / ro'yxatda yo'q</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="diag-icd10">ICD-10 kodi (ixtiyoriy)</label>
+              <input type="text" id="diag-icd10" class="form-control" maxlength="10" placeholder="Masalan: I10, J45.0">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="diag-followup">Keyingi ko'rik sanasi (ixtiyoriy)</label>
+              <input type="date" id="diag-followup" class="form-control">
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:12px; margin-top: 16px; flex-wrap:wrap;">
+            <button type="submit" id="btn-submit-diag" class="btn btn-primary" style="padding:10px 22px; font-weight:600;">
+              💾 Tashxisni saqlash va AI natijasini ko'rish
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- SECTION 3: DIAGNOSIS HISTORY -->
+      <div class="card">
+        <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 16px;">
+          <h3 style="margin:0; font-size:18px; color:#0f172a;">📋 Tashxislar Tarixi</h3>
+          <p style="margin:4px 0 0 0; font-size:13px; color:#64748b;">Ushbu bemorga qo'yilgan barcha tasdiqlangan klinik tashxislar zanjiri.</p>
+        </div>
+        <div id="diagnoses-list">
+          <p style="color:#64748b; font-size:14px;">Tashxislar yuklanmoqda...</p>
+        </div>
+      </div>
+
+      <!-- SECTION 4: FOLLOW-UPS HISTORY (4B) -->
+      <div class="card" id="followups-history-card">
+        <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 16px;">
+          <h3 style="margin:0; font-size:18px; color:#0f172a;">📅 Kuzatuvlar Tarixi</h3>
+          <p style="margin:4px 0 0 0; font-size:13px; color:#64748b;">Belgilangan nazorat sanalari va bemorning holat javoblari.</p>
+        </div>
+        <div id="followups-list">
+          <p style="color:#64748b; font-size:14px;">Kuzatuvlar yuklanmoqda...</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- OVERRIDE CONFIRMATION MODAL -->
+  <div id="override-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="override-title">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom: 12px;">
+        <span style="font-size:24px;">⚠️</span>
+        <h3 id="override-title" style="margin:0; font-size:18px; color:#991b1b;">AI natijasini tashxissiz ochish</h3>
+      </div>
+      <p style="font-size:14px; color:#334155; line-height:1.5;">
+        AI bahosini ko'rish shifokorning xolis fikriga ta'sir qilishi mumkin.
+        Ushbu amal <strong>audit jurnalida</strong> qayd etiladi va keyingi qo'yilgan tashxis <em>"AI'dan mustaqil (blind-to-AI)"</em> deb belgilanmaydi.
+      </p>
+      <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:10px 14px; font-size:12.5px; color:#991b1b; margin-bottom:16px;">
+        Haqiqatan ham AI natijasini hozir ko'rmoqchimisiz?
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" id="btn-cancel-override" class="btn btn-ghost">Bekor qilish</button>
+        <button type="button" id="btn-confirm-override" class="btn btn-primary" style="background:#dc2626; border-color:#dc2626;">Ha, ochish</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+
+    const esc = (s) => (typeof escapeHtml === 'function'
+      ? escapeHtml(s)
+      : String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;'));
+
+    let currentPatientId = null;
+    let currentLatestAI = null;
+    let allDiagnoses = [];
+    let isSubmitting = false;
+
+    // Disease label dictionary
+    const DISEASE_LABELS = {
+      'Allergy': 'Allergiya',
+      'Asthma': 'Bronxial astma',
+      'Bronchitis': 'Bronxit',
+      'Diabetes': 'Qandli diabet',
+      'Eye Infection': "Ko'z infeksiyasi",
+      'Flu': 'Gripp',
+      'Food Poisoning': 'Ovqatdan zaharlanish',
+      'Heart Disease': 'Yurak kasalligi',
+      'Hypertension': 'Gipertoniya',
+      'Joint Pain': "Bo'g'im og'rig'i",
+      'Kidney Disease': 'Buyrak kasalligi'
+    };
+
+    function showAlert(msg, isError = false) {
+      const el = document.getElementById('status-alert');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = 'block';
+      el.style.background = isError ? '#fee2e2' : '#ecfdf5';
+      el.style.color = isError ? '#991b1b' : '#065f46';
+      el.style.border = isError ? '1px solid #f87171' : '1px solid #a7f3d0';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function clearAlert() {
+      const el = document.getElementById('status-alert');
+      if (el) el.style.display = 'none';
+    }
+
+    // Modal controls
+    function openOverrideModal() {
+      document.getElementById('override-modal').style.display = 'flex';
+    }
+    function closeOverrideModal() {
+      document.getElementById('override-modal').style.display = 'none';
+    }
+
+    function renderAccessError(status, message) {
+      const title = status === 403
+        ? 'Ruxsat rad etildi (403)'
+        : status === 404
+          ? 'Bemor topilmadi (404)'
+          : "Ma'lumotlarni yuklab bo'lmadi";
+      const safeMsg = message || "Ushbu bemor ma'lumotlarini ko'rish imkoni yo'q.";
+      document.getElementById('patient-name').textContent = title;
+      document.getElementById('patient-email').textContent = safeMsg;
+      document.getElementById('ai-section').innerHTML = `
+        <div class="card" style="border:1.5px solid #fecaca; background:#fef2f2; padding:20px;">
+          <h4 style="color:#991b1b; margin-bottom:8px;">${esc(title)}</h4>
+          <p style="color:#7f1d1d; margin:0; font-size:13.5px;">${esc(safeMsg)}</p>
+        </div>
+      `;
+      const formCard = document.getElementById('diagnosis-form-card');
+      if (formCard) formCard.style.display = 'none';
+      const listEl = document.getElementById('diagnoses-list');
+      if (listEl) listEl.innerHTML = '<p style="color:#64748b; font-size:13px;">Bemorga ruxsat yo\'qligi sababli tashxislar ko\'rsatilmaydi.</p>';
+      const fuListEl = document.getElementById('followups-list');
+      if (fuListEl) fuListEl.innerHTML = '<p style="color:#64748b; font-size:13px;">Bemorga ruxsat yo\'qligi sababli kuzatuvlar ko\'rsatilmaydi.</p>';
+    }
+
+    function todayTashkentClient() {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Tashkent',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).format(new Date());
+    }
+
+    async function loadPageData() {
+      const params = new URLSearchParams(window.location.search);
+      currentPatientId = params.get('id');
+      if (!currentPatientId) {
+        renderAccessError(404, "Bemor identifikatori ko'rsatilmadi");
+        return;
+      }
+
+      // Set min date for followup (Asia/Tashkent)
+      const todayStr = todayTashkentClient();
+      const fuEl = document.getElementById('diag-followup');
+      if (fuEl) fuEl.min = todayStr;
+
+      try {
+        // 1. Fetch patient detail
+        const patRes = await api.doctor.patientDetail(currentPatientId, { silent: true });
+        if (patRes && patRes.success && patRes.data && patRes.data.patient) {
+          const pat = patRes.data.patient;
+          document.getElementById('patient-name').textContent = pat.name || 'Bemor #' + pat.id;
+          document.getElementById('patient-email').textContent = (pat.email || '') + (pat.clinicId ? ` • Klinika #${pat.clinicId}` : '');
+          
+          const history = patRes.data.history || [];
+          currentLatestAI = history.length > 0 ? history[0] : null;
+
+          // 2. Fetch diagnoses & followups
+          await Promise.all([loadDiagnoses(), loadFollowups()]);
+
+          // 3. Render AI section
+          renderAiSection();
+        } else {
+          renderAccessError(patRes?.status || 0, patRes?.message);
+        }
+      } catch (err) {
+        console.error('Load error:', err);
+        renderAccessError(0, err.message || "Ma'lumotlarni yuklashda xatolik");
+      }
+    }
+
+    async function loadDiagnoses() {
+      const listEl = document.getElementById('diagnoses-list');
+      try {
+        const res = await api.doctor.getDiagnoses(currentPatientId);
+        const rawList = (res && res.data && res.data.diagnoses) ? res.data.diagnoses : [];
+        // Eng yangisi tepada (createdAt DESC, id DESC)
+        allDiagnoses = [...rawList].sort((a, b) => {
+          const tDiff = new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+          if (tDiff !== 0) return tDiff;
+          return Number(b.id || 0) - Number(a.id || 0);
+        });
+        
+        if (allDiagnoses.length === 0) {
+          listEl.innerHTML = '<p style="color:#64748b; font-size:14px; margin:8px 0;">Ushbu bemorga hali tashxis qo\'yilmagan.</p>';
+          return;
+        }
+
+        // Set of superseded IDs
+        const supersededIds = new Set(allDiagnoses.filter(d => d.supersedesId).map(d => Number(d.supersedesId)));
+
+        let html = '';
+        allDiagnoses.forEach(d => {
+          const isSuperseded = supersededIds.has(Number(d.id));
+          const dateStr = d.createdAt ? new Date(d.createdAt).toLocaleString('uz-UZ') : '—';
+          const followStr = d.followUpDate ? d.followUpDate.split('T')[0] : null;
+          const disLabel = DISEASE_LABELS[d.diseaseCode] || d.diseaseCode || "Klassifikatsiyalanmagan";
+
+          html += `
+            <div class="doctor-diagnosis-item ${isSuperseded ? 'diagnosis-superseded' : 'diagnosis-active'}" style="border: 1px solid ${isSuperseded ? '#e2e8f0' : '#cbd5e1'}; background:${isSuperseded ? '#f8fafc' : '#ffffff'}; border-radius:10px; padding:16px; margin-bottom:12px; opacity:${isSuperseded ? '0.6' : '1'};">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:8px;">
+                <div>
+                  <span style="font-size:15px; font-weight:700; color:#0f172a;">${esc(disLabel)}</span>
+                  ${d.icd10Code ? `<span style="font-size:12px; background:#f1f5f9; padding:2px 6px; border-radius:4px; margin-left:6px; font-weight:600;">ICD-10: ${esc(d.icd10Code)}</span>` : ''}
+                  ${d.supersedesId ? `<span style="font-size:11px; background:#fef3c7; color:#92400e; padding:2px 6px; border-radius:4px; margin-left:6px;">Tuzatish (avvalgi #${d.supersedesId})</span>` : ''}
+                  ${isSuperseded ? `<span class="badge-superseded" style="font-size:11px; background:#e2e8f0; color:#475569; padding:2px 6px; border-radius:4px; margin-left:6px; font-weight:600;">tuzatilgan</span>` : ''}
+                </div>
+                <div>
+                  ${d.blindToAi
+                    ? `<span class="badge-blind" title="Shifokor AI natijasini ko'rmasdan tashxis qo'ygan">🟢 AI'dan mustaqil</span>`
+                    : `<span class="badge-informed" title="AI natijasi ochilganidan keyin qo'yilgan">⚪ AI ko'rib qo'yilgan</span>`}
+                </div>
+              </div>
+
+              <p style="margin:6px 0 10px 0; font-size:14px; color:#1e293b; white-space:pre-wrap;">${esc(d.diagnosisText)}</p>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:12px; color:#64748b; border-top:1px dashed #e2e8f0; padding-top:8px;">
+                <div>
+                  <span>Sana: <strong>${esc(dateStr)}</strong></span>
+                  ${followStr ? ` &bull; <span>Ko'rik: <strong>${esc(followStr)}</strong></span>` : ''}
+                  ${d.doctor ? ` &bull; <span>Shifokor: ${esc(d.doctor.name || '')}</span>` : ''}
+                </div>
+                <div>
+                  ${!isSuperseded ? `
+                    <button type="button" class="btn btn-ghost" style="padding:3px 8px; font-size:12px;" onclick="startSupersede(${d.id})">
+                      ✏️ Tuzatish kiritish
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        });
+        listEl.innerHTML = html;
+      } catch (err) {
+        listEl.innerHTML = `<p style="color:#ef4444; font-size:13px;">Tashxislarni yuklashda xatolik: ${esc(err.message)}</p>`;
+      }
+    }
+
+    async function loadFollowups() {
+      const fuEl = document.getElementById('followups-list');
+      if (!fuEl) return;
+      const OUTCOME_UZ = {
+        improved: 'Yaxshilandi',
+        moderate: "O'rtacha",
+        no_effect: "Ta'sir qilmadi",
+        worsened: 'Yomonlashdi',
+      };
+      try {
+        const res = await api.doctor.getPatientFollowups(currentPatientId, { silent: true });
+        const list = res?.data?.followups || [];
+        if (!list.length) {
+          fuEl.innerHTML = '<p style="color:#64748b; font-size:14px; margin:8px 0;">Ushbu bemorda hali kuzatuv rejalashtirilmagan.</p>';
+          return;
+        }
+        fuEl.innerHTML = list.map((f) => {
+          const dueStr = f.dueDate ? String(f.dueDate).slice(0, 10) : '—';
+          let statusBadge = '';
+          if (f.status === 'cancelled') {
+            statusBadge = '<span style="font-size:11.5px;background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:6px;font-weight:600;">🚫 Bekor qilingan</span>';
+          } else if (f.status === 'answered') {
+            statusBadge = '<span style="font-size:11.5px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:6px;font-weight:600;">✅ Javob berilgan</span>';
+          } else if (f.overdue) {
+            statusBadge = '<span style="font-size:11.5px;background:#fee2e2;color:#991b1b;padding:2px 8px;border-radius:6px;font-weight:700;">⚠️ Muddati o\'tgan</span>';
+          } else {
+            statusBadge = '<span style="font-size:11.5px;background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:6px;font-weight:600;">⏳ Kutilmoqda</span>';
+          }
+          const outcomeLabel = f.outcome ? (OUTCOME_UZ[f.outcome] || f.outcome) : null;
+          const outcomeStyle = f.outcome === 'worsened'
+            ? 'background:#fee2e2;color:#991b1b;border:1px solid #fecaca;'
+            : 'background:#f0fdfa;color:#0f766e;border:1px solid #ccfbf1;';
+          const disName = f.diagnosis?.diseaseCode ? (DISEASE_LABELS[f.diagnosis.diseaseCode] || f.diagnosis.diseaseCode) : 'Kuzatuv';
+          return `
+            <div class="doctor-followup-item" style="border:1px solid #e2e8f0;background:#fff;border-radius:10px;padding:14px 16px;margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+                <div>
+                  <strong style="font-size:14.5px;color:#0f172a;">${esc(disName)}</strong>
+                  <span style="font-size:12.5px;color:#64748b;margin-left:8px;">Muddat: <strong>${esc(dueStr)}</strong></span>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                  ${outcomeLabel ? `<span style="font-size:11.5px;padding:2px 8px;border-radius:6px;font-weight:700;${outcomeStyle}">${esc(outcomeLabel)}</span>` : ''}
+                  ${statusBadge}
+                </div>
+              </div>
+              ${f.note ? `<div style="font-size:13.5px;color:#334155;background:#f8fafc;padding:8px 10px;border-radius:6px;border:1px solid #e2e8f0;margin-top:6px;">${esc(f.note)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        fuEl.innerHTML = `<p style="color:#ef4444; font-size:13px;">Kuzatuvlarni yuklashda xatolik: ${esc(err.message)}</p>`;
+      }
+    }
+
+    function renderAiSection() {
+      const section = document.getElementById('ai-section');
+      const formCard = document.getElementById('diagnosis-form-card');
+      formCard.style.display = 'block';
+
+      if (!currentLatestAI) {
+        section.innerHTML = `
+          <div class="card" style="background:#f8fafc; text-align:center; padding:24px;">
+            <p style="margin:0; color:#64748b; font-size:14px;">Ushbu bemorda hali AI tahlili o'tkazilmagan.</p>
+          </div>
+        `;
+        document.getElementById('form-ai-result-id').value = '';
+        document.getElementById('form-subtitle').textContent = "Bemor uchun AI tahlili mavjud emas. Yangi tashxis to'g'ridan-to'g'ri saqlanadi.";
+        return;
+      }
+
+      const isLocked = currentLatestAI.locked === true;
+
+      if (isLocked) {
+        // Locked card
+        document.getElementById('form-ai-result-id').value = currentLatestAI.id || '';
+        document.getElementById('form-subtitle').textContent = "AI dastlabki bahosi shifokor xolisligi uchun yashirilgan. Tashxis yozilgach avtomatik ochiladi.";
+
+        section.innerHTML = `
+          <div class="locked-ai-card">
+            ${currentLatestAI.safetyAlert ? `
+              <div class="safety-alert-banner">
+                <span style="font-size:20px;">🚨</span>
+                <div>
+                  <strong>DIQQAT! Kritik belgi aniqlangan: bemorni zudlik bilan ko'ring.</strong>
+                  <div style="font-size:12px; font-weight:normal; margin-top:2px;">(Xavfsizlik ogohlantirishi shifokor uchun hech qachon yopilmaydi)</div>
+                </div>
+              </div>
+            ` : ''}
+
+            <div style="font-size:40px; margin-bottom:8px;">🔒</div>
+            <h3 style="margin:0 0 6px 0; color:#1e293b; font-size:18px;">AI Dastlabki Bahosi Yopiq</h3>
+            <p style="margin:0 auto 16px auto; max-width:540px; font-size:13.5px; color:#64748b;">
+              Shifokor xolisligini (doctor-first) ta'minlash maqsadida AI baholash natijasi (ball, xavf foizlari, tavsiyalar) yashirilgan.
+              Quyidagi formani to'ldirib, tashxis qo'yganingizdan so'ng AI natijasi avtomatik ko'rsatiladi.
+            </p>
+
+            <button type="button" id="btn-show-override-modal" class="btn btn-outline" style="border-color:#cbd5e1; font-size:13px;" onclick="openOverrideModal()">
+              👁️ AI bahoni tashxissiz ko'rish (override)
+            </button>
+          </div>
+        `;
+      } else {
+        // Revealed! Two panels: Shifokor tashxisi | AI dastlabki bahosi
+        document.getElementById('form-ai-result-id').value = '';
+        document.getElementById('form-subtitle').textContent = "Oxirgi AI tahlili ochilgan. Yangi tashxis yoki tuzatish kiritishingiz mumkin.";
+
+        const latestDiag = allDiagnoses.length > 0 ? allDiagnoses[0] : null;
+        const resDataObj = (typeof currentLatestAI.resultData === 'string')
+          ? (() => { try { return JSON.parse(currentLatestAI.resultData); } catch(_) { return null; } })()
+          : (currentLatestAI.resultData || {});
+        const score = currentLatestAI.overallRiskScore ?? resDataObj?.rules?.score ?? '—';
+        const level = currentLatestAI.riskLevel || 'normal';
+
+        const sRes = (typeof currentLatestAI.seasonalResult === 'string')
+          ? (() => { try { return JSON.parse(currentLatestAI.seasonalResult); } catch(_) { return null; } })()
+          : (currentLatestAI.seasonalResult || resDataObj?.seasonal || {});
+        const topRisks = Array.isArray(sRes.top_risks) ? sRes.top_risks : [];
+
+        section.innerHTML = `
+          <div class="two-panels-grid">
+            <!-- PANEL 1: SHIFOKOR TASHXISI -->
+            <div class="panel-doctor">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid #cbd5e1; padding-bottom:8px;">
+                <h4 style="margin:0; font-size:16px; color:#0f172a;">🩺 Shifokor Tashxisi</h4>
+                ${latestDiag ? (latestDiag.blindToAi 
+                  ? `<span class="badge-blind">🟢 AI'dan mustaqil</span>`
+                  : `<span class="badge-informed">⚪ AI ko'rib qo'yilgan</span>`) : ''}
+              </div>
+
+              ${latestDiag ? `
+                <div style="margin-bottom:10px;">
+                  <span style="font-size:13px; color:#64748b;">Kasalik klassi:</span>
+                  <strong style="color:#0f172a; margin-left:4px;">${esc(DISEASE_LABELS[latestDiag.diseaseCode] || latestDiag.diseaseCode || "Klassifikatsiyalanmagan")}</strong>
+                  ${latestDiag.icd10Code ? `<span style="font-size:11.5px; background:#e2e8f0; padding:2px 6px; border-radius:4px; margin-left:6px;">${esc(latestDiag.icd10Code)}</span>` : ''}
+                </div>
+                <div style="margin-bottom:12px;">
+                  <span style="font-size:13px; color:#64748b; display:block; margin-bottom:4px;">Tashxis matni:</span>
+                  <div style="background:white; border:1px solid #e2e8f0; border-radius:8px; padding:10px; font-size:13.5px; color:#1e293b; white-space:pre-wrap;">${esc(latestDiag.diagnosisText)}</div>
+                </div>
+                <div style="font-size:12px; color:#64748b;">
+                  Sana: <strong>${esc(new Date(latestDiag.createdAt).toLocaleString('uz-UZ'))}</strong>
+                  ${latestDiag.followUpDate ? ` &bull; Ko'rik: <strong>${esc(latestDiag.followUpDate.split('T')[0])}</strong>` : ''}
+                </div>
+              ` : `
+                <p style="color:#64748b; font-size:13.5px;">Hali tashxis kiritilmagan. Quyidagi forma orqali tashxis qo'yishingiz mumkin.</p>
+              `}
+            </div>
+
+            <!-- PANEL 2: AI DASTLABKI BAHOSI -->
+            <div class="panel-ai">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid #86efac; padding-bottom:8px;">
+                <h4 style="margin:0; font-size:16px; color:#166534;">🤖 AI Dastlabki Bahosi</h4>
+                <span style="font-size:11.5px; background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:6px; font-weight:700;">Tashxis emas</span>
+              </div>
+
+              <div style="display:flex; align-items:baseline; gap:12px; margin-bottom:12px;">
+                <div>
+                  <span style="font-size:12px; color:#475569;">Umumiy xavf bali:</span>
+                  <div style="font-size:26px; font-weight:800; color:#0f172a;">${esc(String(score))}%</div>
+                </div>
+                <div>
+                  <span style="font-size:12px; color:#475569;">Daraja:</span>
+                  <div style="font-size:14px; font-weight:700; text-transform:uppercase; color:${level === 'critical' ? '#dc2626' : (level === 'high' ? '#d97706' : '#16a34a')};">
+                    ${esc(level)}
+                  </div>
+                </div>
+              </div>
+
+              ${topRisks.length > 0 ? `
+                <div style="margin-bottom:10px;">
+                  <span style="font-size:12px; font-weight:600; color:#334155;">Eng yuqori xavfli kasalliklar:</span>
+                  <ul style="margin:4px 0 0 0; padding-left:18px; font-size:12.5px; color:#1e293b;">
+                    ${topRisks.slice(0, 3).map(r => `<li>${esc(r.disease || r.nomi || '')} &mdash; <strong>${esc(String(Math.round(r.risk || r.probability || 0)))}%</strong></li>`).join('')}
+                  </ul>
+                </div>
+              ` : ''}
+
+              ${currentLatestAI.clinicalNote ? `
+                <div id="ai-clinical-note" style="background:rgba(255,255,255,0.85); border:1px solid #86efac; border-radius:8px; padding:8px 10px; font-size:12.5px; color:#1e293b; margin-bottom:8px;">
+                  <strong>Shifokor izohi:</strong> ${esc(currentLatestAI.clinicalNote)}
+                </div>
+              ` : ''}
+
+              <div style="background:rgba(255,255,255,0.7); border:1px solid #bbf7d0; border-radius:8px; padding:8px 10px; font-size:11.5px; color:#166534; margin-top:8px;">
+                ℹ️ <em>Ushbu baho bemor kiritgan alomatlar asosida statistik model tomonidan shakllantirilgan. Yakuniy tashxis shifokor vakolatida.</em>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Supersede handling
+    function startSupersede(diagId) {
+      const target = allDiagnoses.find(d => Number(d.id) === Number(diagId));
+      if (!target) return;
+
+      document.getElementById('form-supersedes-id').value = target.id;
+      document.getElementById('diag-text').value = target.diagnosisText || '';
+      document.getElementById('diag-disease').value = target.diseaseCode || '';
+      document.getElementById('diag-icd10').value = target.icd10Code || '';
+      document.getElementById('diag-followup').value = target.followUpDate ? target.followUpDate.split('T')[0] : '';
+      updateCharCount();
+
+      document.getElementById('supersede-badge-text').textContent = `Tuzatish rejimi (ID: #${target.id})`;
+      document.getElementById('supersede-alert').style.display = 'flex';
+      document.getElementById('btn-submit-diag').textContent = '💾 Tuzatilgan yangi tashxisni saqlash';
+
+      document.getElementById('diagnosis-form-card').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function cancelSupersede() {
+      document.getElementById('form-supersedes-id').value = '';
+      document.getElementById('supersede-alert').style.display = 'none';
+      document.getElementById('diagnosis-form').reset();
+      updateCharCount();
+      document.getElementById('btn-submit-diag').textContent = '💾 Tashxisni saqlash va AI natijasini ko\'rish';
+    }
+
+    function updateCharCount() {
+      const len = document.getElementById('diag-text').value.length;
+      document.getElementById('diag-char-count').textContent = len;
+    }
+
+    // Page initialization
+    async function initPage() {
+      const ok = await auth.checkAuth({ requiredRole: 'doctor' });
+      if (!ok) return;
+
+      document.querySelectorAll('.js-logout').forEach(el => {
+        el.addEventListener('click', (e) => { e.preventDefault(); auth.logout(); });
+      });
+
+      document.getElementById('diag-text').addEventListener('input', updateCharCount);
+      document.getElementById('btn-cancel-supersede').addEventListener('click', cancelSupersede);
+
+      // Override modal events
+      document.getElementById('btn-cancel-override').addEventListener('click', closeOverrideModal);
+      document.getElementById('btn-confirm-override').addEventListener('click', async () => {
+        closeOverrideModal();
+        if (!currentPatientId || !currentLatestAI || !currentLatestAI.id) return;
+        try {
+          showAlert("AI natijasi ochilmoqda...");
+          await api.doctor.revealAiResult(currentPatientId, currentLatestAI.id, { reason: 'clinical_decision' });
+          clearAlert();
+          // Reload view
+          await loadPageData();
+        } catch (err) {
+          showAlert(err.message || "Reveal qilishda xatolik yuz berdi", true);
+        }
+      });
+
+      // Submit diagnosis form
+      document.getElementById('diagnosis-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (isSubmitting) return;
+
+        clearAlert();
+        const text = document.getElementById('diag-text').value.trim();
+        const diseaseCode = document.getElementById('diag-disease').value.trim() || null;
+        const icd10Code = document.getElementById('diag-icd10').value.trim() || null;
+        const followUpDate = document.getElementById('diag-followup').value.trim() || null;
+        const supersedesId = document.getElementById('form-supersedes-id').value.trim() || null;
+        const aiResultId = document.getElementById('form-ai-result-id').value.trim() || null;
+
+        // Validation
+        if (!text) {
+          showAlert("Tashxis matnini kiritish majburiy!", true);
+          return;
+        }
+        if (text.length > 1000) {
+          showAlert("Tashxis matni 1000 belgidan oshmasligi kerak!", true);
+          return;
+        }
+
+        if (followUpDate) {
+          const today = todayTashkentClient();
+          if (followUpDate < today) {
+            showAlert("Keyingi ko'rik sanasi bugundan oldin bo'lishi mumkin emas!", true);
+            return;
+          }
+        }
+
+        const payload = {
+          diagnosisText: text,
+          diseaseCode: diseaseCode,
+          icd10Code: icd10Code,
+          followUpDate: followUpDate,
+        };
+        if (supersedesId) payload.supersedesId = Number(supersedesId);
+        if (aiResultId) payload.aiResultId = Number(aiResultId);
+
+        isSubmitting = true;
+        const submitBtn = document.getElementById('btn-submit-diag');
+        const origText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Saqlanmoqda...";
+
+        try {
+          const res = await api.doctor.createDiagnosis(currentPatientId, payload);
+          if (res && res.data && res.data.diagnosis) {
+            cancelSupersede();
+            showAlert("Tashxis muvaffaqiyatli saqlandi!");
+            await loadPageData();
+          } else {
+            throw new Error(res?.message || "Tashxis saqlanmadi");
+          }
+        } catch (err) {
+          console.error("Diagnosis submit error:", err);
+          showAlert(err.message || "Tashxis saqlashda xatolik yuz berdi", true);
+        } finally {
+          isSubmitting = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = origText;
+        }
+      });
+
+      await loadPageData();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPage);
+    } else {
+      initPage();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — MedSmart AI Engine</title>
+  <link rel="stylesheet" href="css/main.css?v=2"/>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* ── Quick action buttons ── */
+    .quick-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      padding: 22px 16px; border-radius: var(--radius-lg);
+      border: 1.5px solid var(--border); background: var(--white);
+      cursor: pointer; transition: var(--transition-slow);
+      text-align: center; text-decoration: none; color: var(--text-dark);
+      flex: 1; min-width: 120px;
+    }
+    .quick-btn:hover {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, var(--primary-light), #f0f9ff);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+    .quick-btn-icon {
+      width: 48px; height: 48px; border-radius: var(--radius);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; transition: var(--transition-spring);
+    }
+    .quick-btn:hover .quick-btn-icon { transform: scale(1.15); }
+    .quick-btn span { font-size: 13px; font-weight: 600; }
+
+    /* ── AI Module status card ── */
+    .module-status-card {
+      padding: 20px; display: flex; flex-direction: column; gap: 14px;
+      position: relative; overflow: hidden;
+    }
+    .module-status-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+    .module-status-card.blue::before  { background: linear-gradient(90deg, var(--primary), var(--accent)); }
+    .module-status-card.green::before { background: linear-gradient(90deg, var(--secondary), #34d399); }
+    .module-status-card.purple::before{ background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+    .module-status-card.red::before   { background: linear-gradient(90deg, var(--danger), #fb923c); }
+
+    .module-head { display: flex; align-items: center; gap: 12px; }
+    .module-emoji {
+      width: 44px; height: 44px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .module-emoji.blue   { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+    .module-emoji.green  { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+    .module-emoji.purple { background: linear-gradient(135deg, #ede9fe, #ddd6fe); }
+    .module-emoji.red    { background: linear-gradient(135deg, #fee2e2, #fecaca); }
+
+    /* ── Welcome banner ── */
+    .welcome-banner {
+      background: linear-gradient(135deg, #1e3a5f 0%, var(--primary) 60%, var(--accent) 100%);
+      border-radius: var(--radius-xl);
+      padding: 28px 32px;
+      color: #fff;
+      position: relative; overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .welcome-banner::before {
+      content: ''; position: absolute; right: -60px; top: -60px;
+      width: 200px; height: 200px; border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+    }
+    .welcome-banner::after {
+      content: ''; position: absolute; right: 40px; bottom: -80px;
+      width: 160px; height: 160px; border-radius: 50%;
+      background: rgba(255,255,255,0.04);
+    }
+    .welcome-banner h2 { color: #fff; font-size: 22px; margin-bottom: 6px; }
+    .welcome-banner p  { color: rgba(255,255,255,0.75); font-size: 14px; }
+    .banner-actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+
+    /* ── Status bar ── */
+    .engine-status {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: var(--radius-full);
+      padding: 6px 14px; font-size: 13px; font-weight: 500;
+      width: fit-content; margin-bottom: 24px;
+      color: #fff;
+    }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 3px rgba(74,222,128,0.3);
+      animation: pulse-dot 2s infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { box-shadow: 0 0 0 3px rgba(74,222,128,0.3); }
+      50%      { box-shadow: 0 0 0 6px rgba(74,222,128,0.1); }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-badge">🏥</div>
+      <div>
+        <div style="color:#fff; font-weight:800; font-size:18px; letter-spacing: -0.5px;">
+          MedSmart<span style="color:var(--primary);"> AI</span>
+        </div>
+        <div style="color:rgba(255,255,255,0.4); font-size:11px; font-weight:500;">Intelligence Engine</div>
+      </div>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="avatar js-user-avatar">M</div>
+      <div style="min-width:0; flex:1;">
+        <div style="font-size:13px; font-weight:700; color:#fff;" class="js-user-name truncate">Malika Yusupova</div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <div class="user-status"></div>
+          <span style="font-size:11px; color:rgba(255,255,255,0.45);" class="js-user-role">Bemor</span>
+        </div>
+      </div>
+      <i data-lucide="chevron-right" style="width:14px; color:rgba(255,255,255,0.2);"></i>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">ASOSIY</div>
+      <a href="dashboard.html" class="active"><i data-lucide="layout-dashboard"></i> Bosh sahifa</a>
+      <a href="data-input.html"><i data-lucide="file-text"></i> Ma'lumot kiriting</a>
+      <a href="file-upload.html"><i data-lucide="folder-up"></i> Fayl yuklash</a>
+
+      <div class="sidebar-section-label">TAHLIL</div>
+      <a href="ai-results.html"><i data-lucide="brain-circuit"></i> AI Tahlil</a>
+      <a href="history.html"><i data-lucide="history"></i> Tarix</a>
+
+      <div class="sidebar-section-label">BOSHQALAR</div>
+      <a href="settings.html"><i data-lucide="settings"></i> Sozlamalar</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="login.html" class="js-logout"><i data-lucide="log-out"></i> Chiqish</a>
+    </div>
+  </aside>
+
+  <!-- Mobile toggle -->
+  <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Menyu">☰</button>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+      <div style="position:relative;z-index:1;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+          <div>
+            <h2>Salom, <span class="js-user-name">Foydalanuvchi</span>! 👋</h2>
+            <p>AI tahlil natijalari va umumiy ko'rsatkichlar</p>
+          </div>
+          <div id="engine-status-bar" class="engine-status" style="display:none;">
+            <span class="status-dot"></span>
+            <span id="engine-status-text">Tekshirilmoqda...</span>
+          </div>
+        </div>
+        <div class="banner-actions">
+          <a href="data-input.html" class="btn btn-glass btn-lg">🤖 Yangi Tahlil</a>
+          <a href="history.html" class="btn btn-glass btn-sm" style="font-size:13px;">📋 Tarixni ko'rish</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOLLOW-UP QUESTION BANNER (4B) -->
+    <div id="patient-followups-wrap"></div>
+
+    <!-- STAT CARDS -->
+    <div class="grid-4 mb-24">
+      <div class="card stat-card card-lift">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe);">📊</div>
+        <div>
+          <div class="stat-number" id="stat-total">—</div>
+          <div class="stat-label">Jami tahlillar</div>
+        </div>
+      </div>
+      <div class="card stat-card card-lift">
+        <div class="stat-icon green">📅</div>
+        <div>
+          <div class="stat-number" style="font-size:16px;" id="stat-last">—</div>
+          <div class="stat-label">Oxirgi tahlil</div>
+        </div>
+      </div>
+      <div class="card stat-card card-lift">
+        <div class="stat-icon orange">⚠️</div>
+        <div>
+          <div class="stat-number" id="stat-high-risk">—</div>
+          <div class="stat-label">Yuqori xavfli</div>
+        </div>
+      </div>
+      <div class="card stat-card card-lift">
+        <div class="stat-icon cyan">🎯</div>
+        <div>
+          <div class="stat-number" id="stat-avg-score">—</div>
+          <div class="stat-label">O'rtacha ball</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="card mb-24">
+      <div class="card-header">
+        <h4>⚡ Tezkor Amallar</h4>
+      </div>
+      <div class="card-body">
+        <div class="flex gap-12 flex-wrap">
+          <a href="data-input.html" class="quick-btn">
+            <div class="quick-btn-icon" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe);">📝</div>
+            <span>Ma'lumot<br>Kiriting</span>
+          </a>
+          <a href="file-upload.html" class="quick-btn">
+            <div class="quick-btn-icon" style="background:linear-gradient(135deg,#d1fae5,#a7f3d0);">📁</div>
+            <span>Fayl<br>Yuklash</span>
+          </a>
+          <a href="ai-results.html" class="quick-btn">
+            <div class="quick-btn-icon" style="background:linear-gradient(135deg,#ede9fe,#ddd6fe);">📊</div>
+            <span>Oxirgi<br>Natijalar</span>
+          </a>
+          <a href="history.html" class="quick-btn">
+            <div class="quick-btn-icon" style="background:linear-gradient(135deg,#cffafe,#a5f3fc);">📋</div>
+            <span>Barcha<br>Tarix</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECENT ACTIVITY -->
+    <div class="card mb-24">
+      <div class="card-header">
+        <h4>📋 Oxirgi Tahlillar</h4>
+        <a href="history.html" class="btn btn-ghost btn-sm">Barchasini ko'rish →</a>
+      </div>
+      <div class="card-body" style="padding:0;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sana</th><th>Tur</th><th>Simptomlar</th>
+                <th>Xavf</th><th>Ball</th><th>Amallar</th>
+              </tr>
+            </thead>
+            <tbody id="recent-tbody">
+              <tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-muted);">
+                <span class="spinner spinner-dark"></span>
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI MODULES STATUS -->
+    <h4 class="mb-16" style="display:flex;align-items:center;gap:8px;">
+      🧠 AI Modullar Holati
+      <span class="badge badge-success" id="active-modules-badge">—</span>
+    </h4>
+    <div class="grid-2">
+      <div class="card module-status-card blue">
+        <div class="module-head">
+          <div class="module-emoji blue">🌿</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;">Mavsumiy Bashorat</div>
+            <div style="font-size:12px;color:var(--text-muted);">GradientBoosting · 11 kasallik</div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="badge badge-success" id="mod1-status">⏳ Kutilmoqda</span>
+          <span style="font-size:13px;font-weight:700;color:var(--primary);" id="mod1-acc">—</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="mod1-bar" style="width:0%"></div>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">sintetik ma'lumotda; klinik aniqlik emas</div>
+      </div>
+      <div class="card module-status-card green">
+        <div class="module-head">
+          <div class="module-emoji green">📈</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;">Kasallik Taraqqiyoti</div>
+            <div style="font-size:12px;color:var(--text-muted);" id="mod2-meta">Apriori qoidalari</div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="badge badge-success" id="mod2-status">⏳ Kutilmoqda</span>
+          <span style="font-size:13px;font-weight:700;color:var(--secondary);" id="mod2-acc">—</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar green" id="mod2-bar" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/api.js"></script>
+<script src="js/followup-widget.js"></script>
+<script>
+  lucide.createIcons();
+  (async () => {
+    await auth.checkAuth();
+
+    // Sidebar toggle
+    const sidebarToggle = document.getElementById('sidebar-toggle');
+    const sidebar       = document.querySelector('.sidebar');
+    let overlay = document.querySelector('.sidebar-overlay') || document.createElement('div');
+    if (!overlay.parentNode) { overlay.className = 'sidebar-overlay'; document.body.appendChild(overlay); }
+
+    const openSidebar  = () => { sidebar?.classList.add('open'); overlay.classList.add('show'); document.body.style.overflow = 'hidden'; };
+    const closeSidebar = () => { sidebar?.classList.remove('open'); overlay.classList.remove('show'); document.body.style.overflow = ''; };
+    sidebarToggle?.addEventListener('click', openSidebar);
+    overlay.addEventListener('click', closeSidebar);
+
+    // Date formatter helper
+    window.formatAppDate = function(dateStr) {
+      if (!dateStr) return '—';
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return '—';
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      return `${dd}.${mm}.${yyyy}`;
+    };
+
+    // Initial Data Load
+    loadDashboardData();
+    if (typeof window.initPatientFollowups === 'function') {
+      window.initPatientFollowups('patient-followups-wrap');
+    }
+    
+    // Engine health check (Top bar)
+    try {
+      const h   = await api.healthCheck();
+      const bar = document.getElementById('engine-status-bar');
+      const txt = document.getElementById('engine-status-text');
+      if (bar) {
+        if (h._offline) {
+          bar.style.background = 'rgba(239,68,68,0.2)';
+          bar.querySelector('.status-dot').className = 'status-dot offline';
+          txt.textContent = '📴 Backend offline';
+        } else {
+          const aiEngineService = h.services?.aiEngine;
+          const isOnline = (typeof aiEngineService === 'object' ? aiEngineService?.status === 'online' : aiEngineService === 'online');
+          if (isOnline) {
+            bar.style.background = 'rgba(16, 185, 129, 0.15)';
+            bar.querySelector('.status-dot').className = 'status-dot online';
+            txt.textContent = '✅ AI Engine ulandi';
+          } else {
+            bar.style.background = 'rgba(245, 158, 11, 0.15)';
+            bar.querySelector('.status-dot').className = 'status-dot offline';
+            txt.textContent = '⚠️ AI Engine offline';
+          }
+        }
+        bar.style.display = 'flex';
+      }
+    } catch {}
+  })();
+
+  async function loadDashboardData() {
+    try {
+      const [statsRes, aiStatsRes, histRes] = await Promise.all([
+        api.history.stats(),
+        api.ai.stats(),
+        api.history.list({ limit: 5 })
+      ]);
+
+      // 1. Stats Cards
+      if (statsRes?.success) {
+        const s = statsRes.data;
+        document.getElementById('stat-total').textContent = s.totalAnalyses || 0;
+        document.getElementById('stat-high-risk').textContent = s.highRiskCount || 0;
+        document.getElementById('stat-avg-score').textContent = s.averageRiskScore ? s.averageRiskScore + '%' : '—';
+        
+        const lastEl = document.getElementById('stat-last');
+        if (lastEl) lastEl.textContent = s.lastAnalysis 
+          ? formatAppDate(s.lastAnalysis)
+          : "Hali yo'q";
+      }
+
+      // 2. AI Module Info
+      if (aiStatsRes?.success) {
+        const m = aiStatsRes.data.models;
+        
+        const updateModule = (id, data) => {
+          const accEl = document.getElementById(`mod${id}-acc`);
+          const barEl = document.getElementById(`mod${id}-bar`);
+          const stsEl = document.getElementById(`mod${id}-status`);
+          if (accEl && data) {
+            const label = data.accuracy || (data.rules_count != null ? `${data.rules_count} qoida` : '—');
+            accEl.textContent = label;
+            if (barEl && data.accuracy) {
+              const num = parseFloat(String(data.accuracy));
+              if (Number.isFinite(num)) barEl.style.width = `${Math.max(0, Math.min(100, num))}%`;
+            } else if (barEl && data.rules_count != null) {
+              barEl.style.width = '100%';
+            }
+          }
+          if (id === 2 && data?.rules_count != null) {
+            const metaEl = document.getElementById('mod2-meta');
+            if (metaEl) metaEl.textContent = `Apriori · ${data.rules_count} qoida`;
+          }
+          if (stsEl && data) {
+            const isOk = data.status === 'active';
+            stsEl.className = `badge badge-${isOk ? 'success' : 'danger'} badge-sm`;
+            stsEl.innerHTML = `<span class="status-dot ${isOk ? 'online' : 'offline'}"></span> ${isOk ? 'Tayyor' : 'O\'chiq'}`;
+          }
+        };
+
+        if (m.seasonal) updateModule(1, m.seasonal);
+        if (m.progression) updateModule(2, m.progression);
+        const modList = [m.seasonal, m.progression].filter(Boolean);
+        const activeCount = modList.filter((item) => item.status === 'active').length;
+        const badgeEl = document.getElementById('active-modules-badge');
+        if (badgeEl && modList.length) {
+          badgeEl.textContent = `${activeCount} / ${modList.length} Faol`;
+          badgeEl.className = `badge ${activeCount === modList.length ? 'badge-success' : 'badge-warning'}`;
+        }
+      }
+
+      // 3. Recent History
+      if (histRes?.success) {
+        const tbody = document.getElementById('recent-tbody');
+        if (tbody) {
+          const esc = typeof escapeHtml === 'function' ? escapeHtml : (s) => String(s ?? '');
+          tbody.innerHTML = (histRes.data?.data || []).map(r => {
+            const date      = formatAppDate(r.createdAt);
+            const rawLvl    = (r.riskLevel || r.overallRiskLevel || 'low').toLowerCase();
+            const lvlMap    = { low: 'PAST', medium: "O'RTACHA", high: 'YUQORI', critical: 'KRITIK' };
+            const lvl       = lvlMap[rawLvl] || rawLvl.toUpperCase();
+            const bc        = (rawLvl === 'high' || rawLvl === 'critical') ? 'badge-danger' : (rawLvl === 'medium' ? 'badge-warning' : 'badge-success');
+            const typeLabel = r.analysisType === 'full' ? "To'liq tahlil" : r.analysisType || 'Tahlil';
+            const syms      = (r.userData?.currentSymptoms || []).slice(0,2).join(', ') || '—';
+            return `<tr>
+              <td style="color:var(--text-muted);font-size:13px;">${esc(date)}</td>
+              <td>${esc(typeLabel)}</td>
+              <td style="max-width:120px;" class="truncate" title="${esc(syms)}">${esc(syms)}</td>
+              <td><span class="badge ${bc}">${esc(lvl)}</span></td>
+              <td><strong>${esc(r.overallRiskScore ?? '—')}</strong>${r.overallRiskScore != null ? '<span style="color:var(--text-muted);font-size:11px;">/100</span>' : ''}</td>
+              <td>
+                <button class="btn btn-sm btn-outline" onclick="viewResult(${Number(r.id)})">📊 Ko'rish</button>
+              </td>
+            </tr>`;
+          }).join('');
+        }
+      }
+    } catch {
+      const tbody = document.getElementById('recent-tbody');
+      if (tbody) tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text-muted);">Ma'lumot yuklanmadi</td></tr>`;
+    }
+  }
+
+  async function viewResult(id) {
+    const res = await api.history.get(id);
+    if (!res?.data?.record) return;
+    const result = res.data.record;
+    const resultData = {
+      seasonal:         result.seasonalResult,
+      progression:      result.progressionResult,
+      rules:            result.triageResult,
+      triage:           result.triageResult,
+      resultData:       result.resultData,
+      components:       result.components || result.resultData?.components,
+      overallRiskScore: result.overallRiskScore,
+      riskLevel:        result.riskLevel,
+      summary:          result.summary,
+      createdAt:        result.createdAt,
+    };
+    sessionStorage.setItem('aiResult', JSON.stringify(resultData));
+    sessionStorage.setItem('ai_result', JSON.stringify(resultData));
+    window.location.href = 'ai-results.html';
+  }
+</script>
+</body>
+</html>

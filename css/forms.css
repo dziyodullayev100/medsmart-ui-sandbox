@@ -1,0 +1,370 @@
+/* ============================================================
+   forms.css — MedSmart AI Engine Premium Form Styles v2.0
+   ============================================================ */
+
+/* ── Form Layout ──────────────────────────────────────────────── */
+.form-group       { margin-bottom: 20px; position: relative; }
+.form-label {
+  display: block; font-size: 13px; font-weight: 600;
+  color: var(--text-dark); margin-bottom: 7px;
+  text-transform: uppercase; letter-spacing: 0.4px;
+}
+.form-label .req  { color: var(--danger); margin-left: 2px; }
+.form-hint        { font-size: 12px; color: var(--text-muted); margin-top: 5px; }
+
+/* ── Input Fields ─────────────────────────────────────────────── */
+.form-input, .form-select, .form-textarea {
+  width: 100%; padding: 11px 14px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 14px; font-family: var(--font); color: var(--text-dark);
+  background: var(--white); transition: var(--transition);
+  outline: none; -webkit-appearance: none; appearance: none;
+}
+.form-input:hover, .form-select:hover {
+  border-color: #94a3b8;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+  background: #fafcff;
+}
+.form-input.error, .form-select.error, .form-textarea.error {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(239,68,68,0.12);
+}
+.form-input.success { border-color: var(--secondary); box-shadow: 0 0 0 3px rgba(16,185,129,0.12); }
+.form-input::placeholder { color: #94a3b8; }
+.form-textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
+.form-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 38px; cursor: pointer;
+}
+
+/* ── Error / Success Messages ─────────────────────────────────── */
+.field-error {
+  display: none; font-size: 12px; color: var(--danger);
+  margin-top: 5px; font-weight: 500;
+  align-items: center; gap: 4px;
+}
+.field-error.visible { display: flex; }
+.field-success {
+  display: none; font-size: 12px; color: var(--secondary);
+  margin-top: 5px; font-weight: 500;
+}
+.field-success.visible { display: flex; align-items: center; gap: 4px; }
+
+/* ── Password Field ───────────────────────────────────────────── */
+.input-icon-wrap { position: relative; }
+.input-icon-wrap .form-input { padding-right: 46px; }
+.input-icon-btn {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer;
+  color: var(--text-muted); font-size: 18px;
+  transition: var(--transition); padding: 4px;
+  border-radius: var(--radius-xs);
+}
+.input-icon-btn:hover { color: var(--primary); background: var(--primary-light); }
+
+/* ── Checkbox & Radio ─────────────────────────────────────────── */
+.form-check { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.form-check input[type="checkbox"],
+.form-check input[type="radio"] {
+  width: 18px; height: 18px; accent-color: var(--primary);
+  cursor: pointer; flex-shrink: 0;
+}
+.form-check label { font-size: 14px; cursor: pointer; color: var(--text-dark); }
+.radio-group { display: flex; gap: 16px; flex-wrap: wrap; }
+.radio-item  { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.radio-item input[type="radio"] { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+.radio-item label { font-size: 14px; cursor: pointer; }
+
+/* ── Password Strength Meter ──────────────────────────────────── */
+.pw-strength { margin-top: 8px; }
+.pw-strength-bars { display: flex; gap: 4px; margin-bottom: 6px; }
+.pw-strength-bar {
+  flex: 1; height: 4px; border-radius: 2px;
+  background: var(--border); transition: background 0.3s;
+}
+.pw-strength-bar.active.level-1 { background: var(--danger); }
+.pw-strength-bar.active.level-2 { background: var(--warning); }
+.pw-strength-bar.active.level-3 { background: #eab308; }
+.pw-strength-bar.active.level-4 { background: var(--secondary); }
+.pw-strength-label { font-size: 12px; font-weight: 600; }
+.pw-strength-label.level-1 { color: var(--danger); }
+.pw-strength-label.level-2 { color: var(--warning); }
+.pw-strength-label.level-3 { color: #d97706; }
+.pw-strength-label.level-4 { color: var(--secondary); }
+
+/* ── Multi-step Form ──────────────────────────────────────────── */
+.step-indicator {
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 36px; gap: 0;
+}
+.step-item { display: flex; align-items: center; gap: 0; }
+.step-circle {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 2px solid var(--border); background: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; color: var(--text-muted);
+  transition: var(--transition-slow); flex-shrink: 0;
+  box-shadow: var(--shadow-xs);
+}
+.step-circle.active {
+  border-color: var(--primary);
+  background: linear-gradient(135deg, var(--primary), #3b82f6);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(37,99,235,0.35);
+}
+.step-circle.completed {
+  border-color: var(--secondary);
+  background: linear-gradient(135deg, var(--secondary), #34d399);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(16,185,129,0.3);
+}
+.step-label {
+  font-size: 12px; font-weight: 600; color: var(--text-muted);
+  white-space: nowrap; margin-left: 8px;
+}
+.step-label.active    { color: var(--primary); }
+.step-label.completed { color: var(--secondary); }
+.step-line {
+  width: 64px; height: 2px; background: var(--border);
+  margin: 0 4px; flex-shrink: 0; transition: var(--transition-slow);
+  border-radius: 2px;
+}
+.step-line.completed {
+  background: linear-gradient(90deg, var(--secondary), #34d399);
+}
+.step-panel { display: none; }
+.step-panel.active {
+  display: block;
+  animation: fadeInStep 0.35s cubic-bezier(0.4,0,0.2,1);
+}
+@keyframes fadeInStep {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.step-nav {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 32px; padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+/* ── Auth Page ────────────────────────────────────────────────── */
+.auth-page {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse at top left, rgba(37,99,235,0.12) 0%, transparent 50%),
+    radial-gradient(ellipse at bottom right, rgba(16,185,129,0.10) 0%, transparent 50%),
+    linear-gradient(135deg, #f0f4ff 0%, #f8fafc 50%, #f0fff8 100%);
+  position: relative; overflow: hidden;
+}
+.auth-page::before {
+  content: '';
+  position: absolute; top: -200px; right: -200px;
+  width: 500px; height: 500px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(37,99,235,0.08), transparent 70%);
+  pointer-events: none;
+}
+.auth-page::after {
+  content: '';
+  position: absolute; bottom: -200px; left: -200px;
+  width: 500px; height: 500px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(16,185,129,0.06), transparent 70%);
+  pointer-events: none;
+}
+.auth-card {
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl), 0 0 0 1px rgba(255,255,255,0.8);
+  width: 100%;
+  padding: 44px 40px;
+  position: relative; z-index: 1;
+  border: 1px solid rgba(255,255,255,0.6);
+  animation: scaleIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+.auth-logo {
+  text-align: center;
+  margin-bottom: 8px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.auth-logo-icon {
+  width: 52px; height: 52px; border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--primary), #60a5fa);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; box-shadow: var(--shadow-blue);
+}
+.auth-logo-text {
+  font-size: 22px; font-weight: 800; color: var(--primary); letter-spacing: -0.02em;
+}
+.auth-logo-text span { color: var(--text-dark); }
+.auth-title    { text-align: center; font-size: 22px; font-weight: 700; margin-bottom: 6px; color: var(--text-dark); }
+.auth-subtitle { text-align: center; color: var(--text-muted); font-size: 14px; margin-bottom: 28px; }
+.auth-divider  {
+  display: flex; align-items: center; gap: 12px;
+  margin: 20px 0; color: var(--text-muted); font-size: 13px;
+}
+.auth-divider::before, .auth-divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+.auth-footer-link {
+  text-align: center; font-size: 14px; color: var(--text-muted); margin-top: 16px;
+}
+.auth-footer-link a { color: var(--primary); font-weight: 600; }
+.auth-footer-link a:hover { text-decoration: underline; }
+
+/* Demo badge */
+.demo-badge {
+  background: linear-gradient(135deg, #eff6ff, #e0f2fe);
+  border: 1px solid rgba(37,99,235,0.2);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 13px; color: #1e40af;
+  margin-bottom: 20px;
+  display: flex; align-items: center; gap: 8px;
+  position: relative; overflow: hidden;
+}
+.demo-badge::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+}
+
+/* ── BMI Display ──────────────────────────────────────────────── */
+.bmi-display {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, var(--bg-soft), var(--white));
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 16px;
+  font-size: 14px; font-weight: 600; color: var(--text-dark);
+  box-shadow: var(--shadow-xs);
+}
+.bmi-display .bmi-value { font-size: 20px; color: var(--primary); font-weight: 800; }
+
+/* ── Vitals Grid ──────────────────────────────────────────────── */
+.vitals-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+.vitals-input-wrap { position: relative; }
+.vitals-unit {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  font-size: 11px; font-weight: 700; color: var(--text-muted);
+  pointer-events: none; background: var(--bg-soft);
+  padding: 2px 6px; border-radius: 4px;
+}
+
+/* ── Auth pages (login, register) ── */
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 24px 16px;
+    border-radius: 16px;
+    margin: 12px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  }
+  .auth-logo { font-size: 28px; margin-bottom: 20px; }
+  .form-input {
+    font-size: 16px;  /* Prevents iOS zoom on focus */
+    padding: 13px 16px;
+    min-height: 48px;
+  }
+  .form-label { font-size: 13px; }
+  .btn-full {
+    min-height: 50px;
+    font-size: 16px;
+    border-radius: 12px;
+  }
+  .password-strength { gap: 3px; }
+  .strength-bar { height: 3px; }
+}
+
+/* ── Step form (data-input.html) ── */
+@media (max-width: 767px) {
+  .step-indicator {
+    padding: 16px 12px;
+    gap: 4px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 8px;
+  }
+  .step-item {
+    flex-direction: column;
+    gap: 4px;
+    min-width: 60px;
+    text-align: center;
+  }
+  .step-circle {
+    width: 32px; height: 32px;
+    font-size: 13px;
+  }
+  .step-label { font-size: 10px; white-space: nowrap; }
+  .step-line { width: 24px; height: 2px; align-self: flex-start; margin-top: 16px; }
+  
+  /* Step panels */
+  .step-panel { padding: 16px; }
+  
+  /* Vitals grid: 2 columns on mobile */
+  .vitals-grid { 
+    grid-template-columns: 1fr 1fr; 
+    gap: 10px; 
+  }
+  
+  /* Tag input bigger touch target */
+  .tag-input-wrap { 
+    min-height: 52px; 
+    padding: 10px 12px; 
+  }
+  .tag { 
+    font-size: 12px; 
+    padding: 4px 10px 4px 12px;
+    min-height: 28px;
+  }
+  
+  /* Navigation buttons */
+  .step-nav {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .step-nav .btn {
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .vitals-grid { grid-template-columns: 1fr; }
+  
+  .step-indicator { padding: 12px 8px; }
+  .step-circle { width: 28px; height: 28px; font-size: 12px; }
+  
+  /* Form inputs */
+  .form-input, select.form-input { 
+    font-size: 16px;  /* Prevent iOS zoom */
+    min-height: 48px; 
+  }
+  
+  /* Radio/checkbox bigger targets */
+  .form-check { min-height: 44px; }
+  .form-check input { width: 20px; height: 20px; }
+}
+
+/* ── File upload page ── */
+@media (max-width: 767px) {
+  .dropzone { 
+    padding: 40px 20px; 
+    border-radius: 12px;
+  }
+  .dropzone-icon { font-size: 40px; margin-bottom: 12px; }
+  
+  .template-btns {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .template-btns .btn { width: 100%; justify-content: center; }
+  
+  .column-mapping-grid { grid-template-columns: 1fr; }
+}
